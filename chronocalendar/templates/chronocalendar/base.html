@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MeerkatMind{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'chronocalendar/css/style.css' %}">
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-brands/css/uicons-brands.css'>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css'>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-straight/css/uicons-regular-straight.css'>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo" onclick="location.href='{% url 'home' %}'">MeerkatMind</div>
+                <ul class="nav-links">
+                    <li><a href="{% url 'chronocalendar:home' %}">Главная</a></li>
+                    <li><a href="{% url 'chronocalendar:targets' %}">Цели</a></li>
+                    <li><a href="{% url 'chronocalendar:notes' %}">Заметки</a></li>
+                    <li><a href="{% url 'chronocalendar:files' %}">Файлы</a></li>
+                </ul>
+                <div class="buttons-container">
+                    {% if user.is_authenticated %}
+                    <span class="user-greeting">Привет, {{ user.first_name }}!</span>
+                    <a href="{% url 'logout' %}" class="cta-button">Выйти</a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="cta-button">Войти</a>
+                    <a href="{% url 'register' %}" class="cta-button">Регистрация</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="global-messages-container">
+        <div class="container">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                {{ message }}
+                <button class="message-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 MeerkatMind. Все права защищены.</p>
+        </div>
+    </footer>
+    <script src="{% static 'chronocalendar/js/script.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

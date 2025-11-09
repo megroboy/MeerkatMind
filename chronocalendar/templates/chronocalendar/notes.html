@@ -1,0 +1,242 @@
+{% extends 'chronocalendar/base.html' %}
+{% load static %}
+
+{% block title %}MeerkatMind - Заметки{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Мои заметки</h1>
+        <p>Создавайте и организуйте ваши мысли и идеи</p>
+    </div>
+</section>
+
+<section class="notes-section">
+    <div class="container">
+        <div class="section-actions">
+            <button class="cta-button" onclick="openNoteModal()">
+                Новая заметка
+            </button>
+            <div class="search-box">
+                <form method="get" action="{% url 'chronocalendar:notes' %}" id="searchForm">
+                    <input type="text" name="search" value="{{ search_query }}" 
+                           placeholder="Поиск заметок..." 
+                           onkeyup="this.form.submit()">
+                </form>
+            </div>
+        </div>
+
+        <div class="notes-controls">
+            <div class="filter-buttons">
+                <a href="?category=all{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   class="filter-btn {% if current_category == 'all' %}active{% endif %}">Все</a>
+                <a href="?category=important{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   class="filter-btn {% if current_category == 'important' %}active{% endif %}">Важные</a>
+                <a href="?category=work{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   class="filter-btn {% if current_category == 'work' %}active{% endif %}">Работа</a>
+                <a href="?category=personal{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   class="filter-btn {% if current_category == 'personal' %}active{% endif %}">Личное</a>
+                <a href="?category=ideas{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   class="filter-btn {% if current_category == 'ideas' %}active{% endif %}">Идеи</a>
+                <a href="?category=study{% if search_query %}&search={{ search_query }}{% endif %}" 
+                   class="filter-btn {% if current_category == 'study' %}active{% endif %}">Учеба</a>
+            </div>
+        </div>
+
+        <div class="notes-grid">
+            {% for note in notes %}
+            <div class="note-card {% if note.is_important %}important{% endif %}" data-category="{{ note.category }}">
+                <div class="note-header">
+                    <h3 title="{{ note.title }}">{{ note.title|truncatechars:15 }}</h3>
+                    <div class="note-actions">
+                        <form method="post" action="{% url 'chronocalendar:toggle_note_importance' note.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-icon">
+                                <i class="fi {% if note.is_important %}fi-sr-star{% else %}fi-rr-star{% endif %}"></i>
+                            </button>
+                        </form>
+                        <button class="btn-icon" onclick="openEditModal({{ note.id }}, '{{ note.title|escapejs }}', '{{ note.content|escapejs }}', '{{ note.category }}', {{ note.is_important|yesno:"true,false" }})">
+                            <i class="fi fi-rs-pencil"></i>
+                        </button>
+                        <form method="post" action="{% url 'chronocalendar:delete_note' note.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-icon" onclick="return confirm('Удалить заметку?')">
+                                <i class="fi fi-rs-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="note-content">
+                    {{ note.content|linebreaksbr }}
+                </div>
+                <div class="note-footer">
+                    <span class="note-category {{ note.category }}">{{ note.get_category_display }}</span>
+                    <span class="note-date">{{ note.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+            </div>
+            {% empty %}
+            {% endfor %}
+
+            <div class="note-card add-note" onclick="openNoteModal()">
+                <div class="add-note-content">
+                    <span class="add-icon">+</span>
+                    <h3>Добавить заметку</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="noteModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeNoteModal()">&times;</span>
+        <h2>Новая заметка</h2>
+        <form method="post" action="{% url 'chronocalendar:create_note' %}" onsubmit="return validateNoteForm(this)">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Заголовок (максимум 15 символов)</label>
+                <input type="text" name="title" maxlength="15" required 
+                       oninput="updateTitleCounter(this)">
+                <div class="char-counter">
+                    <span id="titleCounter">0</span>/15 символов
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Содержание</label>
+                <textarea name="content" rows="5" required></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group" style="flex: 2;">
+                    <label>Категория</label>
+                    <select name="category">
+                        <option value="personal">Личное</option>
+                        <option value="work">Работа</option>
+                        <option value="ideas">Идеи</option>
+                        <option value="study">Учеба</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1; display: flex; align-items: flex-end;">
+                    <label class="checkbox-label" style="margin-bottom: 0;">
+                        <input type="checkbox" name="is_important">
+                        <span class="checkmark"></span>
+                        Важная заметка
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">Создать</button>
+        </form>
+    </div>
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEditModal()">&times;</span>
+        <h2>Редактировать заметку</h2>
+        <form method="post" action="" id="editForm" onsubmit="return validateNoteForm(this)">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Заголовок (максимум 15 символов)</label>
+                <input type="text" name="title" id="editTitle" maxlength="15" required
+                       oninput="updateTitleCounter(this)">
+                <div class="char-counter">
+                    <span id="editTitleCounter">0</span>/15 символов
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Содержание</label>
+                <textarea name="content" id="editContent" rows="5" required></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group" style="flex: 2;">
+                    <label>Категория</label>
+                    <select name="category" id="editCategory">
+                        <option value="personal">Личное</option>
+                        <option value="work">Работа</option>
+                        <option value="ideas">Идеи</option>
+                        <option value="study">Учеба</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1; display: flex; align-items: flex-end;">
+                    <label class="checkbox-label" style="margin-bottom: 0;">
+                        <input type="checkbox" name="is_important" id="editImportant">
+                        <span class="checkmark"></span>
+                        Важная заметка
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">Сохранить</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openNoteModal() {
+    document.getElementById('noteModal').style.display = 'block';
+    updateTitleCounter(document.querySelector('#noteModal input[name="title"]'));
+}
+
+function closeNoteModal() {
+    document.getElementById('noteModal').style.display = 'none';
+}
+
+function openEditModal(id, title, content, category, isImportant) {
+    document.getElementById('editTitle').value = title;
+    document.getElementById('editContent').value = content;
+    document.getElementById('editCategory').value = category;
+    document.getElementById('editImportant').checked = isImportant;
+    document.getElementById('editForm').action = `/calendar/notes/update/${id}/`;
+    
+    updateTitleCounter(document.getElementById('editTitle'));
+    
+    document.getElementById('editModal').style.display = 'block';
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+}
+
+function updateTitleCounter(input) {
+    const counterId = input.id === 'editTitle' ? 'editTitleCounter' : 'titleCounter';
+    const counter = document.getElementById(counterId);
+    const length = input.value.length;
+    counter.textContent = length;
+    
+    if (length > 15) {
+        counter.style.color = '#ff6b6b';
+    } else if (length > 12) {
+        counter.style.color = '#ffd43b';
+    } else {
+        counter.style.color = '#666';
+    }
+}
+
+function validateNoteForm(form) {
+    const titleInput = form.querySelector('input[name="title"]');
+    if (titleInput.value.length > 15) {
+        alert('Заголовок не может превышать 15 символов!');
+        titleInput.focus();
+        return false;
+    }
+    return true;
+}
+
+window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const newTitleInput = document.querySelector('#noteModal input[name="title"]');
+    if (newTitleInput) {
+        updateTitleCounter(newTitleInput);
+    }
+});
+</script>
+{% endblock %}
