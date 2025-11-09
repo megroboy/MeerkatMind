@@ -1,0 +1,517 @@
+{% extends 'chronocalendar/base.html' %}
+{% load static %}
+
+{% block title %}MeerkatMind - Ваши цели{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Мои цели</h1>
+        <p>Ставьте цели и отслеживайте прогресс</p>
+    </div>
+</section>
+
+<section class="targets-section">
+    <div class="container">
+        <div class="section-actions">
+            <button class="cta-button" onclick="openGoalModal()">
+                Добавить цель
+            </button>
+            <div class="goals-stats">
+                <span class="stat-item">
+                    <strong id="totalGoalsCount">{{ total_goals }}</strong> всего
+                </span>
+                <span class="stat-item">
+                    <strong id="activeGoalsCount">{{ active_goals }}</strong> активно
+                </span>
+                <span class="stat-item">
+                    <strong id="completedGoalsCount">{{ completed_goals }}</strong> завершено
+                </span>
+            </div>
+        </div>
+
+        <div class="targets-grid" id="goalsGrid">
+            {% for goal in goals %}
+            <div class="target-card" data-goal-id="{{ goal.id }}" data-priority="{{ goal.priority }}" data-status="{{ goal.status }}">
+                <div class="target-header">
+                    <h3 title="{{ goal.title }}">{{ goal.title|truncatechars:15 }}</h3>
+                    <span class="target-status {{ goal.get_status_class }}">
+                        {{ goal.get_status_display }}
+                    </span>
+                </div>
+                
+                {% if goal.description %}
+                <p class="goal-description">{{ goal.description }}</p>
+                {% endif %}
+                
+                <div class="target-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ goal.progress }}%"></div>
+                    </div>
+                    <span>{{ goal.progress }}%</span>
+                </div>
+                
+                <div class="goal-controls">
+                    <input type="range" 
+                           class="progress-slider" 
+                           min="0" 
+                           max="100" 
+                           value="{{ goal.progress }}"
+                           onchange="updateGoalProgress({{ goal.id }}, this.value)">
+                    <span class="slider-value">{{ goal.progress }}%</span>
+                </div>
+                
+                <div class="target-meta">
+                    <div class="target-date">
+                        <i class="fi fi-rr-calendar" style="margin-right: 5px;"></i>
+                        До: {{ goal.target_date|date:"d.m.Y" }}
+                    </div>
+                    <div class="target-priority">
+                        <span class="priority-icon">{{ goal.get_priority_icon }}</span>
+                        {{ goal.get_priority_display }}
+                    </div>
+                </div>
+                
+                <div class="target-actions">
+                    <button class="btn-secondary" onclick="openEditGoalModal({{ goal.id }})">
+                        Редактировать
+                    </button>
+                    <form method="post" action="{% url 'chronocalendar:delete_goal' goal.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-danger" onclick="return confirm('Удалить цель?')">
+                            Удалить
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-goals">
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">
+                        <i class="fi fi-rr-target"></i>
+                    </div>
+                    <h4>Целей пока нет</h4>
+                    <p>Создайте свою первую цель чтобы начать отслеживать прогресс</p>
+                    <button class="cta-button" onclick="openGoalModal()">Создать цель</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<div id="goalModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeGoalModal()">&times;</span>
+        <h2 class="form-title">Новая цель</h2>
+        <form method="post" action="{% url 'chronocalendar:create_goal' %}" id="goalForm" onsubmit="return validateGoalForm(this)">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="goalTitle">Название цели * (максимум 15 символов)</label>
+                <input type="text" id="goalTitle" name="title" required 
+                       maxlength="15" placeholder="Например: Изучить Django"
+                       oninput="updateGoalTitleCounter(this)">
+                <div class="char-counter">
+                    <span id="goalTitleCounter">0</span>/15 символов
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="goalDescription">Описание</label>
+                <textarea id="goalDescription" name="description" rows="3" placeholder="Опишите вашу цель..."></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="goalDate">Срок выполнения *</label>
+                    <input type="date" id="goalDate" name="target_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="goalPriority">Приоритет</label>
+                    <select id="goalPriority" name="priority">
+                        <option value="low">🟢 Низкий</option>
+                        <option value="medium" selected>🟡 Средний</option>
+                        <option value="high">🔴 Высокий</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeGoalModal()">Отмена</button>
+                <button type="submit" class="submit-btn">Создать цель</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="editGoalModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEditGoalModal()">&times;</span>
+        <h2 class="form-title">Редактировать цель</h2>
+        <form method="post" action="" id="editGoalForm" onsubmit="return validateGoalForm(this)">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="editGoalTitle">Название цели * (максимум 15 символов)</label>
+                <input type="text" id="editGoalTitle" name="title" required maxlength="15"
+                       oninput="updateGoalTitleCounter(this)">
+                <div class="char-counter">
+                    <span id="editGoalTitleCounter">0</span>/15 символов
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="editGoalDescription">Описание</label>
+                <textarea id="editGoalDescription" name="description" rows="3"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editGoalDate">Срок выполнения *</label>
+                    <input type="date" id="editGoalDate" name="target_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="editGoalPriority">Приоритет</label>
+                    <select id="editGoalPriority" name="priority">
+                        <option value="low">🟢 Низкий</option>
+                        <option value="medium">🟡 Средний</option>
+                        <option value="high">🔴 Высокий</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editGoalStatus">Статус</label>
+                    <select id="editGoalStatus" name="status">
+                        <option value="not_started">Не начато</option>
+                        <option value="in_progress">В процессе</option>
+                        <option value="completed">Завершено</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editGoalProgress">Прогресс (%)</label>
+                    <input type="number" id="editGoalProgress" name="progress" min="0" max="100" value="0">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeEditGoalModal()">Отмена</button>
+                <button type="submit" class="submit-btn">Сохранить изменения</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentEditGoalId = null;
+
+function openGoalModal() {
+    document.getElementById('goalModal').style.display = 'block';
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('goalDate').min = today;
+}
+
+function closeGoalModal() {
+    document.getElementById('goalModal').style.display = 'none';
+}
+
+function openEditGoalModal(goalId) {
+    currentEditGoalId = goalId;
+    const goalCard = document.querySelector(`[data-goal-id="${goalId}"]`);
+    
+    document.getElementById('editGoalTitle').value = goalCard.querySelector('h3').textContent;
+    
+    const description = goalCard.querySelector('.goal-description');
+    document.getElementById('editGoalDescription').value = description ? description.textContent : '';
+    
+    const dateText = goalCard.querySelector('.target-date').textContent;
+    const dateParts = dateText.split(': ')[1].split('.');
+    const formattedDate = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+    document.getElementById('editGoalDate').value = formattedDate;
+    
+    const priority = goalCard.dataset.priority;
+    document.getElementById('editGoalPriority').value = priority;
+    
+    const status = goalCard.querySelector('.target-status').classList[1];
+    document.getElementById('editGoalStatus').value = status;
+    
+    const progress = goalCard.querySelector('.progress-slider').value;
+    document.getElementById('editGoalProgress').value = progress;
+    
+    document.getElementById('editGoalForm').action = `/calendar/goals/update/${goalId}/`;
+    
+    document.getElementById('editGoalModal').style.display = 'block';
+}
+
+function closeEditGoalModal() {
+    document.getElementById('editGoalModal').style.display = 'none';
+    currentEditGoalId = null;
+}
+
+function updateGoalProgress(goalId, progress) {
+    updateGoalUI(goalId, progress);
+    
+    const formData = new FormData();
+    formData.append('progress', progress);
+    
+    fetch(`/calendar/goals/update-progress/${goalId}/`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response;
+    })
+    .catch(error => {
+        console.error('Error updating progress:', error);
+    });
+}
+
+function updateGoalUI(goalId, progress) {
+    const goalCard = document.querySelector(`[data-goal-id="${goalId}"]`);
+    if (!goalCard) return;
+    
+    const progressFill = goalCard.querySelector('.progress-fill');
+    const progressText = goalCard.querySelector('.target-progress span');
+    
+    if (progressFill) progressFill.style.width = progress + '%';
+    if (progressText) progressText.textContent = progress + '%';
+    
+    const slider = goalCard.querySelector('.progress-slider');
+    const sliderValue = goalCard.querySelector('.slider-value');
+    
+    if (slider) slider.value = progress;
+    if (sliderValue) sliderValue.textContent = progress + '%';
+    
+    updateGoalStatus(goalCard, progress);
+}
+
+function updateGoalStatus(goalCard, progress) {
+    const statusElement = goalCard.querySelector('.target-status');
+    if (!statusElement) return;
+    
+    let newStatus = 'not_started';
+    let newStatusText = 'Не начато';
+    let newStatusClass = 'not-started';
+    
+    if (progress == 100) {
+        newStatus = 'completed';
+        newStatusText = 'Завершено';
+        newStatusClass = 'completed';
+    } else if (progress > 0) {
+        newStatus = 'in_progress';
+        newStatusText = 'В процессе';
+        newStatusClass = 'in-progress';
+    }
+    
+    statusElement.textContent = newStatusText;
+    statusElement.className = 'target-status ' + newStatusClass;
+    
+    goalCard.dataset.status = newStatus;
+}
+
+function setupProgressSliders() {
+    document.querySelectorAll('.progress-slider').forEach(slider => {
+        slider.addEventListener('input', function() {
+            const goalId = this.closest('.target-card').dataset.goalId;
+            const progress = this.value;
+            updateGoalUI(goalId, progress);
+        });
+        
+        slider.addEventListener('change', function() {
+            const goalId = this.closest('.target-card').dataset.goalId;
+            const progress = this.value;
+            updateGoalProgress(goalId, progress);
+        });
+    });
+}
+
+function getCSRFToken() {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    return csrfToken ? csrfToken.value : '';
+}
+
+window.onclick = function(event) {
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+}
+
+function calculateGoalsStats() {
+    const goalCards = document.querySelectorAll('.target-card');
+    let total = goalCards.length;
+    let active = 0;
+    let completed = 0;
+    
+    goalCards.forEach(card => {
+        const status = card.dataset.status;
+        if (status === 'in_progress') {
+            active++;
+        } else if (status === 'completed') {
+            completed++;
+        }
+    });
+    
+    return { total, active, completed };
+}
+
+function updateGoalsStats() {
+    const stats = calculateGoalsStats();
+    
+    document.getElementById('totalGoalsCount').textContent = stats.total;
+    document.getElementById('activeGoalsCount').textContent = stats.active;
+    document.getElementById('completedGoalsCount').textContent = stats.completed;
+}
+
+function animateCounter(element, newValue) {
+    const currentValue = parseInt(element.textContent);
+    const difference = newValue - currentValue;
+    
+    if (difference === 0) return;
+    
+    element.style.transform = 'scale(1.1)';
+    element.style.color = difference > 0 ? '#2e7d32' : '#ff6b6b';
+    
+    setTimeout(() => {
+        element.textContent = newValue;
+        element.style.transform = 'scale(1)';
+        setTimeout(() => {
+            element.style.color = '';
+        }, 500);
+    }, 150);
+}
+
+function updateGoalUI(goalId, progress) {
+    const goalCard = document.querySelector(`[data-goal-id="${goalId}"]`);
+    if (!goalCard) return;
+    
+    const oldStatus = goalCard.dataset.status;
+    
+    const progressFill = goalCard.querySelector('.progress-fill');
+    const progressText = goalCard.querySelector('.target-progress span');
+    const slider = goalCard.querySelector('.progress-slider');
+    const sliderValue = goalCard.querySelector('.slider-value');
+    
+    if (progressFill) progressFill.style.width = progress + '%';
+    if (progressText) progressText.textContent = progress + '%';
+    if (slider) slider.value = progress;
+    if (sliderValue) sliderValue.textContent = progress + '%';
+    
+    updateGoalStatus(goalCard, progress);
+    
+    if (oldStatus !== goalCard.dataset.status) {
+        updateGoalsStatsWithAnimation();
+    }
+}
+
+function updateGoalsStatsWithAnimation() {
+    const stats = calculateGoalsStats();
+    
+    animateCounter(document.getElementById('totalGoalsCount'), stats.total);
+    animateCounter(document.getElementById('activeGoalsCount'), stats.active);
+    animateCounter(document.getElementById('completedGoalsCount'), stats.completed);
+}
+
+function updateGoalStatus(goalCard, progress) {
+    const statusElement = goalCard.querySelector('.target-status');
+    if (!statusElement) return;
+    
+    let newStatus, newStatusText, newStatusClass;
+    
+    if (progress == 100) {
+        newStatus = 'completed';
+        newStatusText = 'Завершено';
+        newStatusClass = 'completed';
+    } else if (progress > 0) {
+        newStatus = 'in_progress';
+        newStatusText = 'В процессе';
+        newStatusClass = 'in-progress';
+    } else {
+        newStatus = 'not_started';
+        newStatusText = 'Не начато';
+        newStatusClass = 'not-started';
+    }
+    
+    statusElement.textContent = newStatusText;
+    statusElement.className = 'target-status ' + newStatusClass;
+    goalCard.dataset.status = newStatus;
+}
+
+function updateGoalTitleCounter(input) {
+    const counterId = input.id === 'editGoalTitle' ? 'editGoalTitleCounter' : 'goalTitleCounter';
+    const counter = document.getElementById(counterId);
+    const length = input.value.length;
+    counter.textContent = length;
+    
+    if (length > 15) {
+        counter.style.color = '#ff6b6b';
+    } else if (length > 12) {
+        counter.style.color = '#ffd43b';
+    } else {
+        counter.style.color = '#666';
+    }
+}
+
+function validateGoalForm(form) {
+    const titleInput = form.querySelector('input[name="title"]');
+    if (titleInput.value.length > 15) {
+        alert('Название цели не может превышать 15 символов!');
+        titleInput.focus();
+        return false;
+    }
+    return true;
+}
+
+function openEditGoalModal(goalId) {
+    currentEditGoalId = goalId;
+    const goalCard = document.querySelector(`[data-goal-id="${goalId}"]`);
+    
+    const title = goalCard.querySelector('h3').textContent;
+    document.getElementById('editGoalTitle').value = title;
+    
+    const description = goalCard.querySelector('.goal-description');
+    document.getElementById('editGoalDescription').value = description ? description.textContent : '';
+    
+    const dateText = goalCard.querySelector('.target-date').textContent;
+    const dateParts = dateText.split(': ')[1].split('.');
+    const formattedDate = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+    document.getElementById('editGoalDate').value = formattedDate;
+    
+    const priority = goalCard.dataset.priority;
+    document.getElementById('editGoalPriority').value = priority;
+    
+    const status = goalCard.dataset.status;
+    document.getElementById('editGoalStatus').value = status;
+    
+    const progress = goalCard.querySelector('.progress-slider').value;
+    document.getElementById('editGoalProgress').value = progress;
+    
+    document.getElementById('editGoalForm').action = `/calendar/goals/update/${goalId}/`;
+    
+    updateGoalTitleCounter(document.getElementById('editGoalTitle'));
+    
+    document.getElementById('editGoalModal').style.display = 'block';
+}
+
+function openGoalModal() {
+    document.getElementById('goalModal').style.display = 'block';
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('goalDate').min = today;
+    updateGoalTitleCounter(document.querySelector('#goalModal input[name="title"]'));
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupProgressSliders();
+    setupDeleteHandlers();
+    updateGoalsStats();
+    
+    const goalTitleInput = document.querySelector('#goalModal input[name="title"]');
+    if (goalTitleInput) {
+        updateGoalTitleCounter(goalTitleInput);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,635 @@
+{% extends 'chronocalendar/base.html' %}
+{% load static %}
+
+{% block title %}MeerkatMind - Главная{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-layout">
+        <div class="main-content">
+            <div class="calendar-header">
+                <h1>Мой календарь</h1>
+                <div class="calendar-controls">
+                    <button class="btn-icon" onclick="changeMonth(-1)">
+                        <i class="fi fi-rr-arrow-small-left"></i>
+                    </button>
+                    <span id="currentMonth" style="font-size: 15px;">Декабрь 2025</span>
+                    <button class="btn-icon" onclick="changeMonth(1)">
+                        <i class="fi fi-rr-arrow-small-right"></i>
+                    </button>
+                    <button class="cta-button small" onclick="openEventModal()">+ Событие</button>
+                </div>
+            </div>
+
+            <div class="calendar">
+                <div class="calendar-weekdays">
+                    <div class="weekday">Пн</div>
+                    <div class="weekday">Вт</div>
+                    <div class="weekday">Ср</div>
+                    <div class="weekday">Чт</div>
+                    <div class="weekday">Пт</div>
+                    <div class="weekday">Сб</div>
+                    <div class="weekday">Вс</div>
+                </div>
+                <div class="calendar-days" id="calendarDays"></div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <h3><i class="fi fi-rr-folder" style="margin-right: 10px;"></i>Последние файлы</h3>
+                    <button class="btn-icon" onclick="location.href='{% url 'chronocalendar:files' %}'">
+                        <i class="fi fi-rr-add-document"></i>
+                    </button>
+                </div>
+                <div class="files-list">
+                    {% for file in recent_files %}
+                    <div class="file-item">
+                        <div class="file-icon">
+                            {% if file.name|lower|slice:'-4:' == '.pdf' %}📄
+                            {% elif file.name|lower|slice:'-4:' == '.jpg' or file.name|lower|slice:'-5:' == '.jpeg' or file.name|lower|slice:'-4:' == '.png' or file.name|lower|slice:'-4:' == '.gif' %}🖼️
+                            {% elif file.name|lower|slice:'-4:' == '.doc' or file.name|lower|slice:'-5:' == '.docx' %}📝
+                            {% elif file.name|lower|slice:'-4:' == '.xls' or file.name|lower|slice:'-5:' == '.xlsx' %}📊
+                            {% elif file.name|lower|slice:'-4:' == '.zip' or file.name|lower|slice:'-4:' == '.rar' %}📦
+                            {% elif file.name|lower|slice:'-4:' == '.mp3' or file.name|lower|slice:'-4:' == '.wav' %}🎵
+                            {% elif file.name|lower|slice:'-4:' == '.mp4' or file.name|lower|slice:'-4:' == '.avi' %}🎬
+                            {% else %}📎{% endif %}
+                        </div>
+                        <div class="file-info">
+                            <span class="file-name" title="{{ file.name }}">{{ file.name|truncatechars:20 }}</span>
+                            <span class="file-date">{{ file.uploaded_at|date:"d.m.Y H:i" }}</span>
+                        </div>
+                        <div class="file-actions-small">
+                            <a href="{% url 'chronocalendar:download_file' file.id %}" class="btn-icon" title="Скачать">
+                                <i class="fi fi-rr-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="file-item">
+                        <div class="file-icon">📁</div>
+                        <div class="file-info">
+                            <span class="file-name">Файлов пока нет</span>
+                            <span class="file-date">Загрузите первый файл</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <h3><i class="fi fi-rr-bolt" style="margin-right: 10px;"></i>Мой сурикатик</h3>
+                </div>
+                <div class="surikat-streak-container">
+                    <div class="surikat-card" id="surikatCard">
+                        <div class="surikat-animation" id="surikatAnimation">
+                            <img src={% static 'images/meerkat.jpg' %}>
+                        </div>
+                        <div class="streak-info">
+                            <div class="current-streak">
+                                <span class="streak-count" id="currentStreak">0</span>
+                                <span class="streak-label">дней подряд</span>
+                            </div>
+                            <div class="streak-stats">
+                                <div class="stat">
+                                    <span class="stat-label">Рекорд:</span>
+                                    <span class="stat-value" id="longestStreak">0</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-label">Активности:</span>
+                                    <span class="stat-value" id="totalActivities">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="streak-tips">
+                        <small>Поддержи серию: загружай файлы, создавай цели и заметки каждый день!</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="taskbar-container">
+        <div class="taskbar">
+            <div class="section-header">
+                <h3><i class="fi fi-rr-list-check" style="margin-right: 10px;"></i>Мои задачи</h3>
+                <button class="btn-icon" onclick="openTaskModal()">+</button>
+            </div>
+        
+            <div class="tasks-list" id="tasksList">
+                {% for task in tasks %}
+                <div class="task-item" data-task-id="{{ task.id }}" data-priority="{{ task.priority }}">
+                    <div class="task-checkbox">
+                        <input 
+                            type="checkbox" 
+                            id="task{{ task.id }}" 
+                            {% if task.completed %}checked{% endif %}
+                            onchange="window.location.href='{% url 'chronocalendar:toggle_task' task.id %}'"
+                        >
+                        <label for="task{{ task.id }}"></label>
+                    </div>
+                    <div class="task-content">
+                        <span class="task-text {% if task.completed %}completed{% endif %}">
+                            {{ task.title }}
+                        </span>
+                        <span class="task-date">
+                            {{ task.created_at|date:"d.m.Y" }}
+                        </span>
+                    </div>
+                    <div class="task-actions">
+                        <div class="priority-dropdown">
+                            <button class="btn-icon small priority-btn" onclick="togglePriorityDropdown({{ task.id }})">
+                                <span class="priority-icon">
+                                    {{ task.get_priority_icon }}
+                                </span>
+                            </button>
+                            <div class="priority-menu" id="priorityMenu{{ task.id }}">
+                                <form method="post" action="{% url 'chronocalendar:change_task_priority' task.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" name="priority" value="high" class="priority-option high">
+                                        🔴 Высокий
+                                    </button>
+                                    <button type="submit" name="priority" value="medium" class="priority-option medium">
+                                        🟡 Средний
+                                    </button>
+                                    <button type="submit" name="priority" value="low" class="priority-option low">
+                                        🟢 Низкий
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    
+                        <form method="post" action="{% url 'chronocalendar:delete_task' task.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-icon small" onclick="return confirm('Удалить задачу?')">
+                                <i class="fi fi-rs-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="task-item">
+                    <div class="task-content">
+                        <span class="task-text">Задач пока нет</span>
+                        <span class="task-date">Добавьте первую задачу</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="eventModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEventModal()">&times;</span>
+        <h2 class="form-title" id="eventModalTitle">Новое событие</h2>
+        <form method="post" action="{% url 'chronocalendar:create_event' %}" id="eventForm">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="eventTitle">Название события *</label>
+                <input type="text" id="eventTitle" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="eventDate">Дата *</label>
+                <input type="date" id="eventDate" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="eventTime">Время (необязательно)</label>
+                <input type="time" id="eventTime" name="time">
+            </div>
+            <div class="form-group">
+                <label for="eventDescription">Описание</label>
+                <textarea id="eventDescription" name="description" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="eventColor">Цвет</label>
+                <div class="color-picker">
+                    <input type="radio" name="color" value="#667eea" id="color1" checked>
+                    <label for="color1" style="background: #667eea;"></label>
+                    <input type="radio" name="color" value="#ff6b6b" id="color2">
+                    <label for="color2" style="background: #ff6b6b;"></label>
+                    <input type="radio" name="color" value="#51cf66" id="color3">
+                    <label for="color3" style="background: #51cf66;"></label>
+                    <input type="radio" name="color" value="#ffd43b" id="color4">
+                    <label for="color4" style="background: #ffd43b;"></label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeEventModal()">Отмена</button>
+                <button type="submit" class="submit-btn">Сохранить событие</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="dayEventsModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeDayEventsModal()">&times;</span>
+        <h2 class="form-title" id="dayEventsTitle" style="font-size: 20px;">События на </h2>
+        <div id="dayEventsList" class="events-list">
+
+        </div>
+        <div class="form-actions">
+            <button type="button" class="btn-secondary" onclick="closeDayEventsModal()">Закрыть</button>
+            <button type="button" class="cta-button" onclick="openEventModalForDate()">Добавить событие</button>
+        </div>
+    </div>
+</div>
+
+<div id="taskModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeTaskModal()">&times;</span>
+        <h2 class="form-title">Новая задача</h2>
+        <form method="post" action="{% url 'chronocalendar:create_task' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="taskTitle">Задача</label>
+                <input type="text" id="taskTitle" name="title" required placeholder="Что нужно сделать?">
+            </div>
+            <div class="form-group">
+                <label>Приоритет</label>
+                <div class="priority-options-create">
+                    <label class="priority-option-create">
+                        <input type="radio" name="priority" value="low" checked>
+                        <span class="priority-radio">
+                            <span class="priority-icon">🟢</span>
+                            Низкий
+                        </span>
+                    </label>
+                    <label class="priority-option-create">
+                        <input type="radio" name="priority" value="medium">
+                        <span class="priority-radio">
+                            <span class="priority-icon">🟡</span>
+                            Средний
+                        </span>
+                    </label>
+                    <label class="priority-option-create">
+                        <input type="radio" name="priority" value="high">
+                        <span class="priority-radio">
+                            <span class="priority-icon">🔴</span>
+                            Высокий
+                        </span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeTaskModal()">Отмена</button>
+                <button type="submit" class="submit-btn">Добавить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentDate = new Date();
+let selectedDate = null;
+let eventsData = {};
+let currentMonthEventsLoaded = false;
+
+function generateCalendar() {
+    const calendarDays = document.getElementById('calendarDays');
+    const currentMonth = document.getElementById('currentMonth');
+    
+    const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 
+                   'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    currentMonth.textContent = `${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+    
+    calendarDays.innerHTML = '';
+    
+    const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+    const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    
+    const startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+    for (let i = 0; i < startDay; i++) {
+        const emptyDay = document.createElement('div');
+        emptyDay.className = 'calendar-day empty';
+        calendarDays.appendChild(emptyDay);
+    }
+    
+    const monthKey = `${currentDate.getFullYear()}-${currentDate.getMonth() + 1}`;
+    if (!currentMonthEventsLoaded) {
+        loadEventsForMonth(currentDate.getFullYear(), currentDate.getMonth() + 1);
+        currentMonthEventsLoaded = true;
+    } else {
+        renderCalendarDays(daysInMonth);
+    }
+}
+
+function renderCalendarDays(daysInMonth) {
+    const calendarDays = document.getElementById('calendarDays');
+    
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dayElement = document.createElement('div');
+        dayElement.className = 'calendar-day';
+        dayElement.textContent = day;
+        
+        const dateStr = formatDate(currentDate.getFullYear(), currentDate.getMonth() + 1, day);
+        
+        if (eventsData[dateStr] && eventsData[dateStr].length > 0) {
+            dayElement.classList.add('has-events');
+            const eventDot = document.createElement('div');
+            eventDot.className = 'event-dot';
+            eventDot.style.backgroundColor = eventsData[dateStr][0].color;
+            dayElement.appendChild(eventDot);
+            
+            dayElement.title = eventsData[dateStr].map(event => event.title).join(', ');
+        }
+        
+        const today = new Date();
+        if (day === today.getDate() && 
+            currentDate.getMonth() === today.getMonth() && 
+            currentDate.getFullYear() === today.getFullYear()) {
+            dayElement.classList.add('today');
+        }
+        
+        dayElement.addEventListener('click', () => openDayEventsModal(day));
+        calendarDays.appendChild(dayElement);
+    }
+}
+
+function formatDate(year, month, day) {
+    return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+}
+
+function loadEventsForMonth(year, month) {
+    const calendarDays = document.getElementById('calendarDays');
+    calendarDays.innerHTML = '<div class="loading">Загрузка событий...</div>';
+    
+    fetch(`/calendar/events/api/${year}/${month}/`)
+        .then(response => response.json())
+        .then(data => {
+            eventsData = {};
+            data.events.forEach(event => {
+                if (!eventsData[event.date]) {
+                    eventsData[event.date] = [];
+                }
+                eventsData[event.date].push(event);
+            });
+            currentMonthEventsLoaded = true;
+            generateCalendar();
+        })
+        .catch(error => {
+            console.error('Error loading events:', error);
+            generateCalendar();
+        });
+}
+
+function changeMonth(direction) {
+    currentDate.setMonth(currentDate.getMonth() + direction);
+    currentMonthEventsLoaded = false;
+    generateCalendar();
+}
+
+function formatTime(timeString) {
+    if (!timeString) return '';
+    const time = new Date(`2000-01-01T${timeString}`);
+    return time.toLocaleTimeString('ru-RU', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+    });
+}
+
+function openDayEventsModal(day) {
+    selectedDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+    const modalTitle = document.getElementById('dayEventsTitle');
+    const dateStr = selectedDate.toLocaleDateString('ru-RU', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+    modalTitle.textContent = `События на ${dateStr}`;
+    
+    const eventsList = document.getElementById('dayEventsList');
+    const dateKey = formatDate(selectedDate.getFullYear(), selectedDate.getMonth() + 1, selectedDate.getDate());
+    
+    if (eventsData[dateKey] && eventsData[dateKey].length > 0) {
+        eventsList.innerHTML = eventsData[dateKey].map(event => `
+            <div class="event-item" style="border-left: 4px solid ${event.color}">
+                <div class="event-header">
+                    <h4 title="${event.title}">${event.title}</h4>
+                    <form method="post" action="/calendar/events/delete/${event.id}/" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-icon small" onclick="return confirm('Удалить событие?')" title="Удалить событие">
+                            <i class="fi fi-rs-trash"></i>
+                        </button>
+                    </form>
+                </div>
+                ${event.time ? `
+                <div class="event-time">
+                    <i class="fi fi-rr-clock" style="margin-right: 5px;"></i>
+                    ${formatTime(event.time)}
+                </div>
+                ` : ''}
+                ${event.description ? `
+                <div class="event-description">
+                    <p>${event.description}</p>
+                </div>
+                ` : '<div class="event-description"><p style="color: #999; font-style: italic;">Описание отсутствует</p></div>'}
+                <div class="event-meta">
+                    <small>Дата: ${new Date(event.date).toLocaleDateString('ru-RU')}</small>
+                    <small>ID: ${event.id}</small>
+                </div>
+            </div>
+        `).join('');
+    } else {
+        eventsList.innerHTML = `
+            <div class="no-events">
+                <i class="fi fi-rr-calendar" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                <p>На этот день событий нет</p>
+                <p style="color: #666; font-size: 0.9rem;">Добавьте событие, нажав кнопку ниже</p>
+            </div>
+        `;
+    }
+    
+    document.getElementById('dayEventsModal').style.display = 'block';
+}
+
+function closeDayEventsModal() {
+    document.getElementById('dayEventsModal').style.display = 'none';
+    selectedDate = null;
+}
+
+function openEventModalForDate() {
+    closeDayEventsModal();
+    if (selectedDate) {
+        const eventDate = document.getElementById('eventDate');
+        const dateStr = selectedDate.toISOString().split('T')[0];
+        eventDate.value = dateStr;
+    }
+    openEventModal();
+}
+
+function openEventModal() {
+    document.getElementById('eventModal').style.display = 'block';
+}
+
+function closeEventModal() {
+    document.getElementById('eventModal').style.display = 'none';
+}
+
+function openTaskModal() {
+    document.getElementById('taskModal').style.display = 'block';
+}
+
+function closeTaskModal() {
+    document.getElementById('taskModal').style.display = 'none';
+}
+
+document.getElementById('eventForm').addEventListener('submit', function(e) {
+});
+
+function togglePriorityDropdown(taskId) {
+    const menu = document.getElementById('priorityMenu' + taskId);
+    const allMenus = document.querySelectorAll('.priority-menu');
+    
+    allMenus.forEach(m => {
+        if (m !== menu) {
+            m.style.display = 'none';
+        }
+    });
+    
+    if (menu.style.display === 'block') {
+        menu.style.display = 'none';
+    } else {
+        menu.style.display = 'block';
+    }
+}
+
+document.addEventListener('click', function(event) {
+    if (!event.target.closest('.priority-dropdown')) {
+        document.querySelectorAll('.priority-menu').forEach(menu => {
+            menu.style.display = 'none';
+        });
+    }
+    
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    generateCalendar();
+});
+
+function loadStreakInfo() {
+    fetch('/calendar/streak/info/')
+        .then(response => response.json())
+        .then(data => {
+            updateStreakUI(data);
+        })
+        .catch(error => {
+            console.error('Error loading streak info:', error);
+        });
+}
+
+function updateStreakUI(data) {
+    const currentStreak = document.getElementById('currentStreak');
+    const longestStreak = document.getElementById('longestStreak');
+    const totalActivities = document.getElementById('totalActivities');
+    const streakMessage = document.getElementById('streakMessage');
+    const surikatCard = document.getElementById('surikatCard');
+    const surikatAnimation = document.getElementById('surikatAnimation');
+    
+    if (currentStreak) currentStreak.textContent = data.current_streak;
+    if (longestStreak) longestStreak.textContent = data.longest_streak;
+    if (totalActivities) totalActivities.textContent = data.total_activities;
+    
+    if (data.current_streak === 0) {
+        streakMessage.textContent = 'Начни активность чтобы запустить сурикатика!';
+    } else if (data.current_streak === 1) {
+        streakMessage.textContent = 'Отличное начало! Продолжай в том же духе!';
+    } else if (data.current_streak < 7) {
+        streakMessage.textContent = `Уже ${data.current_streak} дней! Так держать!`;
+    } else if (data.current_streak < 30) {
+        streakMessage.textContent = `Целая неделя! Ты просто машина!`;
+    } else {
+        streakMessage.textContent = `Легенда! ${data.current_streak} дней подряд!`;
+    }
+    
+    surikatCard.className = 'surikat-card';
+    if (data.current_streak >= 30) {
+        surikatCard.classList.add('level-5');
+    } else if (data.current_streak >= 14) {
+        surikatCard.classList.add('level-4');
+    } else if (data.current_streak >= 7) {
+        surikatCard.classList.add('level-3');
+    } else if (data.current_streak >= 1) {
+        surikatCard.classList.add('level-2');
+    } else {
+        surikatCard.classList.add('level-1');
+    }
+    
+    surikatCard.classList.add('streak-update');
+    setTimeout(() => {
+        surikatCard.classList.remove('streak-update');
+    }, 500);
+}
+
+function showActivityAnimation(activityType) {
+    const surikatAnimation = document.getElementById('surikatAnimation');
+    const animation = document.createElement('div');
+    animation.className = 'activity-badge';
+    animation.textContent = getActivityEmoji(activityType);
+    animation.style.cssText = `
+        position: absolute;
+        background: rgba(46, 125, 50, 0.9);
+        color: white;
+        padding: 0.3rem 0.6rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        animation: floatUp 1s ease-out forwards;
+    `;
+    
+    surikatAnimation.appendChild(animation);
+    
+    setTimeout(() => {
+        animation.remove();
+    }, 1000);
+}
+
+function getActivityEmoji(activityType) {
+    const emojis = {
+        'file_upload': '📁',
+        'goal_created': '🎯',
+        'goal_updated': '📈',
+        'note_created': '📝',
+        'task_created': '✅',
+        'event_created': '📅',
+        'login': '🔑'
+    };
+    return emojis[activityType] || '🎉';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadStreakInfo();
+    
+    setInterval(loadStreakInfo, 30000);
+});
+
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes floatUp {
+        0% {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(-30px);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}
