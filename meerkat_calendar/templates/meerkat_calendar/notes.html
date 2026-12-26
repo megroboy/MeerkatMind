@@ -1,0 +1,249 @@
+{% extends 'meerkat_calendar/base.html' %}
+{% load static %}
+
+{% block title %}Мои заметки · MeerkatMind{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'meerkat_calendar/css/notebook.css' %}?v=3">
+{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Мои заметки</h1>
+        <p>Быстрый доступ к записям и идеям</p>
+    </div>
+    <button class="cta-button" onclick="openNoteModal()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> Новая заметка</button>
+</div>
+
+{% include 'meerkat_calendar/note_list.html' %}
+
+<div id="groupModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="groupHeading">
+    <div class="modal-content">
+        <button type="button" class="close" aria-label="Закрыть" onclick="closeGroupModal()">×</button>
+        <h2><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#folder"/></svg> <span id="groupHeading">Новая группа</span></h2>
+        <form method="post" data-create="{% url 'meerkat_calendar:create_note_group' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="groupName">Название группы</label>
+                <input id="groupName" name="name" required maxlength="32" pattern=".*\S.*" placeholder="Например, Путешествия" autocomplete="off">
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeGroupModal()">Отмена</button>
+                <button type="submit" class="submit-btn">Создать группу</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="noteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+    <div class="modal-content">
+        <button class="close" type="button" aria-label="Закрыть" onclick="closeNoteModal()">×</button>
+        <h2 id="noteModalTitle"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#note"/></svg> Новая заметка</h2>
+        <form method="post" action="{% url 'meerkat_calendar:create_note' %}">
+            {% csrf_token %}
+            <input type="hidden" name="group">
+            <input type="hidden" name="is_important">
+            <div class="form-group">
+                <label for="noteTitle">Заголовок</label>
+                <input type="text" id="noteTitle" name="title" maxlength="{{ note_title_limit }}" required pattern=".*\S.*"
+                       placeholder="Название заметки" autocomplete="off" oninput="countTitle(this)">
+                <div class="char-counter"><span data-length>0</span>/{{ note_title_limit }}</div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeNoteModal()">Отмена</button>
+                <button type="submit" class="submit-btn">Создать</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<template id="noteEditor">
+    <form method="post" class="inline-note" aria-label="Редактирование заметки">
+        {% csrf_token %}
+        <div class="reader-tools">
+            <select class="reader-group" name="group" aria-label="Группа"></select>
+            <label class="inline-star" title="Важная заметка">
+                <input type="checkbox" name="is_important" aria-label="Важная заметка">
+                <svg class="icon star" aria-hidden="true"><use href="{% static 'icons.svg' %}#star"/></svg>
+            </label>
+        </div>
+        <div class="inline-title">
+            <input name="title" aria-label="Заголовок" placeholder="Заголовок" required maxlength="{{ note_title_limit }}"
+                   autocomplete="off" pattern=".*\S.*" oninput="countTitle(this)">
+            <span><span data-length></span>/{{ note_title_limit }}</span>
+        </div>
+        <textarea name="content" aria-label="Текст заметки" placeholder="Начните писать…" rows="5"></textarea>
+        <div class="inline-actions">
+            <button type="button" class="btn-secondary" onclick="cancelNoteEdit(this.form)">Отмена</button>
+            <button type="submit" class="submit-btn" title="Ctrl + Enter">
+                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#check"/></svg> Сохранить
+            </button>
+        </div>
+    </form>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectNote(button, reading = true) {
+    const book = button.closest('.notebook');
+    const id = button.getAttribute('aria-controls');
+    book.querySelector('[aria-current="true"]').setAttribute('aria-current', 'false');
+    button.setAttribute('aria-current', 'true');
+    book.querySelector('.note-page:not([hidden])').hidden = true;
+    book.querySelector('#' + id).hidden = false;
+    book.classList.toggle('is-reading', reading);
+}
+
+function openNotePage(button) {
+    selectNote(button);
+    const book = button.closest('.notebook');
+    const back = book.querySelector('.notes-back');
+    if (back.offsetWidth) {
+        back.focus({preventScroll: true});
+        book.scrollIntoView({block: 'start'});
+    }
+}
+
+function backToNotes(button) {
+    const book = button.closest('.notebook');
+    book.classList.remove('is-reading');
+    book.querySelector('[aria-current="true"]').focus();
+}
+
+function replaceNotebook(previous, next) {
+    const selected = previous.querySelector('.note-page:not([hidden])');
+    const scroll = previous.querySelector('.note-previews')?.scrollTop || 0;
+    const button = selected && next.querySelector('[aria-controls="' + selected.id + '"]');
+    if (button) selectNote(button, !!previous.querySelector('.is-reading'));
+    previous.replaceWith(next);
+    if (button) next.querySelector('.note-previews').scrollTop = scroll;
+}
+
+function sortNotes(order) {
+    const url = new URL(location.href);
+    url.searchParams.set('sort', order);
+    filterNotes(url);
+}
+
+function showCreatedNoteIn(params, note) {
+    const category = params.get('category') || 'all';
+    params.delete('search');
+    params.delete('sort');
+    if (category !== 'all' && !(category === 'important' && note.important)) {
+        params.set('category', note.group || 'all');
+    }
+}
+
+function clearNoteSearch(form) {
+    const input = form.elements.search;
+    input.value = '';
+    input.focus();
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+}
+
+document.addEventListener('input', event => {
+    if (!event.target.matches('.search-box input[type=search]') || event.target.value) return;
+    const form = event.target.form;
+    const url = new URL(form.action);
+    url.searchParams.set('category', form.elements.category.value);
+    if (form.elements.sort) url.searchParams.set('sort', form.elements.sort.value);
+    filterNotes(url, true, '.filter-buttons');
+});
+
+function openGroupModal(editButton) {
+    const modal = document.getElementById('groupModal');
+    const form = modal.querySelector('form');
+    form.action = editButton?.dataset.url || form.dataset.create;
+    document.getElementById('groupHeading').textContent = editButton ? 'Переименовать группу' : 'Новая группа';
+    form.querySelector('.submit-btn').textContent = editButton ? 'Сохранить' : 'Создать группу';
+    const input = document.getElementById('groupName');
+    input.value = editButton?.dataset.name || '';
+    modal.style.display = 'block';
+    input.focus();
+    input.select();
+}
+
+function closeGroupModal() {
+    document.getElementById('groupModal').style.display = 'none';
+}
+
+function countTitle(input) {
+    input.form.querySelector('[data-length]').textContent = input.value.length;
+}
+
+function openNoteModal() {
+    const modal = document.getElementById('noteModal');
+    const fields = modal.querySelector('form').elements;
+    fields.group.value = document.querySelector('.filter-btn.active')?.dataset.group || '';
+    fields.is_important.value = document.querySelector('.search-box input[name="category"]').value === 'important' ? 'on' : '';
+    modal.style.display = 'block';
+    countTitle(fields.title);
+    fields.title.focus();
+}
+
+function closeNoteModal() {
+    document.getElementById('noteModal').style.display = 'none';
+}
+
+// Keep unsaved editors in this tab when a search or a list refresh replaces the pages.
+const noteDrafts = new Map();
+
+function editNote(page, draft = null) {
+    const editor = document.getElementById('noteEditor').content.firstElementChild.cloneNode(true);
+    editor.action = page.querySelector('.reader-edit').dataset.url;
+    const fields = editor.elements;
+    fields.title.value = draft?.title ?? page.querySelector('h2').textContent;
+    fields.content.value = draft?.content ?? page.querySelector('.reader-text').textContent;
+    fields.is_important.checked = draft?.important ?? page.querySelector('[aria-pressed]').getAttribute('aria-pressed') === 'true';
+    fields.group.add(new Option('Без группы', ''));
+    for (const link of document.querySelectorAll('.filter-btn[data-group]')) {
+        fields.group.add(new Option(link.textContent, link.dataset.group));
+    }
+    fields.group.value = draft?.group ?? page.dataset.group;
+    if (fields.group.selectedIndex < 0) fields.group.value = '';
+    countTitle(fields.title);
+    editor.addEventListener('input', () => {
+        noteDrafts.set(page.id, {
+            title: fields.title.value, content: fields.content.value,
+            important: fields.is_important.checked, group: fields.group.value
+        });
+    });
+    editor.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+            editor.requestSubmit();
+        }
+    });
+    page.append(editor);
+    if (!draft) fields.content.focus();
+}
+
+function restoreNoteDrafts(grid) {
+    for (const page of grid.querySelectorAll('.note-page')) {
+        if (noteDrafts.has(page.id)) editNote(page, noteDrafts.get(page.id));
+    }
+}
+
+function noteSaved(editor) {
+    noteDrafts.delete(editor.closest('.note-page').id);
+}
+
+function cancelNoteEdit(editor) {
+    const page = editor.closest('.note-page');
+    noteSaved(editor);
+    editor.remove();
+    page.querySelector('.reader-edit').focus();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('beforeunload', event => {
+        if (noteDrafts.size) {
+            event.preventDefault();
+            event.returnValue = true;
+        }
+    });
+});
+</script>
+{% endblock %}

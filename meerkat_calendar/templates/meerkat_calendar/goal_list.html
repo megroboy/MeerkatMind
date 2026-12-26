@@ -1,0 +1,52 @@
+{% load static %}
+<div class="targets-grid" id="goalsGrid" data-today="{{ today|date:'Y-m-d' }}">
+    {% for goal in goals %}
+    <article class="target-card" id="goal-{{ goal.pk }}" tabindex="-1"
+             data-goal-id="{{ goal.pk }}" data-date="{{ goal.target_date|date:'Y-m-d' }}"
+             data-priority="{{ goal.priority }}" data-status="{{ goal.status }}"
+             data-update="{% url 'meerkat_calendar:update_goal' goal.pk %}">
+        <div class="goal-top">
+            <span class="goal-symbol" aria-hidden="true">
+                <svg class="icon"><use href="{% static 'icons.svg' %}#target"/></svg>
+                <svg class="icon"><use href="{% static 'icons.svg' %}#trophy"/></svg>
+            </span>
+            <div class="goal-heading">
+                <h3>{{ goal.title }}</h3>
+                <div class="goal-meta">
+                    <span class="goal-date"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#calendar"/></svg><time datetime="{{ goal.target_date|date:'Y-m-d' }}">{{ goal.target_date|date:"j E Y" }}</time></span>
+                    <span class="goal-priority"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#flag"/></svg>{{ goal.get_priority_display }}</span>
+                </div>
+            </div>
+            <div class="goal-tools">
+                <button type="button" class="btn-icon" data-edit aria-label="Изменить цель «{{ goal.title }}»" title="Изменить">
+                    <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#edit"/></svg>
+                </button>
+                <form data-confirm="Удалить цель?" data-title="{{ goal.title }}" method="post" action="{% url 'meerkat_calendar:delete_goal' goal.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-icon" aria-label="Удалить цель «{{ goal.title }}»" title="Удалить">
+                        <svg class="icon trash" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <p class="goal-description">{{ goal.description }}</p>
+        <div class="goal-progress">
+            <span class="goal-state">{{ goal.get_status_display }}</span>
+            <input type="range" class="progress-slider" style="--progress: {{ goal.progress }}%"
+                   aria-label="Прогресс цели «{{ goal.title }}»" min="0" max="100" value="{{ goal.progress }}"
+                   data-url="{% url 'meerkat_calendar:update_goal_progress' goal.pk %}">
+            <span class="slider-value">{{ goal.progress }}%</span>
+            <button type="button" class="btn-icon goal-finish" title="Завершить цель" aria-label="Завершить цель «{{ goal.title }}»" {% if goal.progress == 100 %}disabled{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#check"/></svg>
+            </button>
+        </div>
+    </article>
+    {% empty %}
+    <div class="goal-empty panel">
+        <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#target"/></svg>
+        <h2>Целей пока нет</h2>
+        <p>Выберите первую цель и укажите, к какому дню хотите её достичь.</p>
+        <button class="btn-secondary" type="button" onclick="openGoalEditor()">Добавить цель</button>
+    </div>
+    {% endfor %}
+</div>

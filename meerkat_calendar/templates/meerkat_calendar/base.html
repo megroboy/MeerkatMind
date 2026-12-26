@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MeerkatMind{% endblock %}</title>
+    {% load static %}
+    <link rel="icon" href="{% static 'images/favicon.png' %}?v=1" type="image/png" sizes="48x48">
+    <link rel="stylesheet" href="{% static 'ui.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'meerkat_calendar/css/style.css' %}?v=23">
+    {% if storage %}<link rel="stylesheet" href="{% static 'meerkat_calendar/css/files.css' %}?v=1">{% endif %}
+    <link rel="stylesheet" href="{% static 'meerkat_calendar/css/dialogs.css' %}?v=4">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="logo" href="{% url 'home' %}"><img src="{% static 'images/mark.svg' %}" width="40" height="40" alt="">Meerkat<span>Mind</span></a>
+            <nav class="nav-links" aria-label="Разделы">
+                {% with page=request.resolver_match.url_name %}
+                <a href="{% url 'meerkat_calendar:home' %}" {% if page == 'home' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#calendar"/></svg> Календарь</a>
+                <a href="{% url 'meerkat_calendar:targets' %}" {% if page == 'targets' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#target"/></svg> Цели</a>
+                <a href="{% url 'meerkat_calendar:notes' %}" {% if page == 'notes' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#note"/></svg> Заметки</a>
+                <a href="{% url 'meerkat_calendar:files' %}" {% if page == 'files' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#folder"/></svg> Файлы</a>
+                {% endwith %}
+            </nav>
+            <div class="profile">
+                <button type="button" class="profile-toggle" aria-label="Меню профиля" aria-expanded="false" aria-controls="profileMenu">
+                    {% include 'meerkat_site/avatar.html' %}
+                    <span class="profile-name">{{ user.first_name|default:user.username }}</span>
+                    <svg class="icon down" aria-hidden="true"><use href="{% static 'icons.svg' %}#down"/></svg>
+                </button>
+                <div class="profile-menu panel" id="profileMenu" inert>
+                    <strong>{{ user.get_full_name }}</strong>
+                    <p>{{ user.email }}</p>
+                    <a href="{% url 'profile' %}"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}?v=2#person"/></svg> Мой профиль</a>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#exit"/></svg> Выйти</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+    <div class="messages-container" role="status">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">
+            {{ message }}
+            <button class="message-close" aria-label="Закрыть">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    <dialog id="deleteDialog" aria-labelledby="deleteHeading" aria-describedby="deleteTitle deleteNotice">
+        <div class="delete-content">
+            <div class="delete-icon"><svg class="icon trash" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg></div>
+            <h2 id="deleteHeading"></h2>
+            <p id="deleteTitle"></p>
+            <p id="deleteNotice">Это действие нельзя отменить.</p>
+            <div class="delete-actions">
+                <button class="btn-secondary" id="cancelDelete" autofocus>Отмена</button>
+                <button class="cta-button" id="acceptDelete">Удалить</button>
+            </div>
+            <button class="close" id="closeDelete" aria-label="Закрыть">×</button>
+        </div>
+    </dialog>
+    <footer><div class="container">© {% now "Y" %} MeerkatMind</div></footer>
+    <script src="{% static 'notices.js' %}?v=1"></script>
+    <script src="{% static 'meerkat_calendar/js/script.js' %}?v=17"></script>
+    {% if storage %}<script src="{% static 'meerkat_calendar/js/files.js' %}?v=1"></script>{% endif %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

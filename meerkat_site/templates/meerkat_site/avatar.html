@@ -1,0 +1,4 @@
+<span class="avatar" aria-hidden="true">
+    <span {% if user.userprofile.avatar %}hidden{% endif %}>{{ user.first_name|default:user.username|first|upper }}{{ user.last_name|first|upper }}</span>
+    <img alt="" {% if user.userprofile.avatar %}src="{% url 'profile_avatar' %}"{% else %}hidden{% endif %}>
+</span>

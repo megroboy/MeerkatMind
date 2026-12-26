@@ -1,0 +1,27 @@
+{% extends 'meerkat_calendar/base.html' %}
+{% load static %}
+
+{% block title %}Мои файлы · MeerkatMind{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Мои файлы</h1>
+        <p>Документы, фотографии и другие материалы</p>
+    </div>
+    <button class="cta-button" onclick="openUploadModal()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#upload"/></svg> Загрузить файл</button>
+</div>
+
+{% include 'meerkat_calendar/file_list.html' %}
+
+{% include 'meerkat_calendar/upload_modal.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+if (new URLSearchParams(location.search).has('upload')) {
+    openUploadModal();
+    history.replaceState(null, '', location.pathname);
+}
+</script>
+{% endblock %}

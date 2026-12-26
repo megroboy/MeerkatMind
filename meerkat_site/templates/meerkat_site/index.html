@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru" id="top">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeerkatMind · Календарь, задачи и цели</title>
+    {% load static %}
+    <link rel="icon" href="{% static 'images/favicon.png' %}?v=1" type="image/png" sizes="48x48">
+    <link rel="stylesheet" href="{% static 'ui.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'meerkat_site/css/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'meerkat_site/css/password.css' %}?v=1">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="logo" href="#top"><img src="{% static 'images/mark.svg' %}" width="40" height="40" alt="">Meerkat<span>Mind</span></a>
+            <nav class="nav-links" aria-label="О проекте">
+                <a href="#features">Возможности</a>
+                <a href="#about">О нас</a>
+                <a href="#contact">Контакты</a>
+            </nav>
+            <div class="buttons-container">
+                {% if user.is_authenticated %}
+                <a href="{% url 'meerkat_calendar:home' %}" class="cta-button">Мой календарь</a>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="btn-icon" aria-label="Выйти" title="Выйти"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#exit"/></svg></button>
+                </form>
+                {% else %}
+                <button class="btn-secondary" onclick="openLoginModal()">Войти <svg class="icon arrow" aria-hidden="true"><use href="{% static 'icons.svg' %}#arrow"/></svg></button>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="messages-container" role="status">
+        {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="container">
+        <section class="hero">
+            <h1>Ваше время<br>под контролем</h1>
+            <p>Планируйте встречи, записывайте идеи и следите за целями в одном календаре.</p>
+            {% if user.is_authenticated %}
+            <a class="cta-button" href="{% url 'meerkat_calendar:home' %}">Открыть календарь <svg class="icon arrow" aria-hidden="true"><use href="{% static 'icons.svg' %}#arrow"/></svg></a>
+            {% else %}
+            <button class="cta-button" onclick="openRegisterModal()">Создать аккаунт <svg class="icon arrow" aria-hidden="true"><use href="{% static 'icons.svg' %}#arrow"/></svg></button>
+            {% endif %}
+        </section>
+
+        <section id="features">
+            <h2>Возможности MeerkatMind</h2>
+            <div class="features">
+                <article class="card">
+                    <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#calendar"/></svg>
+                    <h3>События и задачи</h3>
+                    <p>Выберите день для встречи. Отметьте важные задачи флажком и вычеркните выполненные.</p>
+                </article>
+                <article class="card">
+                    <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#target"/></svg>
+                    <h3>Цели и прогресс</h3>
+                    <p>Задайте срок и двигайте ползунок по мере выполнения. Сурикат подскажет, сколько дней подряд вы ведёте календарь.</p>
+                </article>
+                <article class="card">
+                    <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#note"/></svg>
+                    <h3>Заметки и файлы</h3>
+                    <p>Сохраняйте документы и идеи. Находите записи по слову, категории или отметке «Важное».</p>
+                </article>
+            </div>
+        </section>
+        <div class="about-row">
+            <section id="about">
+                <h2>О нас</h2>
+                <p>Мы создали MeerkatMind для себя, когда устали искать планы в разных местах. Теперь наш календарь открыт для всех. Если вам чего-то не хватает, напишите нам.</p>
+            </section>
+            <section id="contact">
+                <h2>Контакты</h2>
+                <a href="https://t.me/whieyo"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#send"/></svg> Дмитрий Поляков <span>@whieyo</span></a>
+                <a href="https://t.me/rinoutmv"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#send"/></svg> Ринат Мустафин <span>@rinoutmv</span></a>
+            </section>
+        </div>
+    </main>
+
+    <div id="loginModal" class="modal"{% if modal == 'login' %} style="display: block"{% endif %}>
+        <div class="modal-content">
+            <button class="close" type="button" aria-label="Закрыть" onclick="closeModal()">×</button>
+            <h2>Войти в аккаунт</h2>
+            <form id="loginForm" method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url|default:'/calendar/' }}">
+                {% if modal == 'login' and form.errors %}
+                    <div class="error-message" role="alert">{{ form.errors }}</div>
+                {% endif %}
+                <div class="form-group">
+                    <label for="id_username">Email</label>
+                    <input type="email" id="id_username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_password">Пароль</label>
+                    <input type="password" id="id_password" name="password" required>
+                </div>
+                <button type="submit" class="submit-btn">Войти</button>
+                <div class="form-footer">
+                    Нет аккаунта? <a href="#" onclick="openRegisterModal()">Создать аккаунт</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="registrationModal" class="modal"{% if modal == 'register' %} style="display: block"{% endif %}>
+        <div class="modal-content">
+            <button class="close" type="button" aria-label="Закрыть" onclick="closeModal()">×</button>
+            <h2>Создать аккаунт</h2>
+            <form id="registrationForm" method="post" action="{% url 'register' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url|default:'/calendar/' }}">
+                {% if modal == 'register' and form.errors %}
+                    <div class="error-message" role="alert">{{ form.errors }}</div>
+                {% endif %}
+                <div class="form-group">
+                    <label for="id_first_name">Имя</label>
+                    <input type="text" id="id_first_name" name="first_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_last_name">Фамилия</label>
+                    <input type="text" id="id_last_name" name="last_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_email">Email</label>
+                    <input type="email" id="id_email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_phone">Телефон (необязательно)</label>
+                    <input type="tel" id="id_phone" name="phone" placeholder="+7 (XXX) XXX-XX-XX">
+                </div>
+                <div class="form-group">
+                    <label for="id_password1">Пароль</label>
+                    <input type="password" id="id_password1" name="password1" minlength="8" autocomplete="new-password" required aria-describedby="passwordHint">
+                    {% include 'meerkat_site/password_strength.html' %}
+                </div>
+                <div class="form-group">
+                    <label for="id_password2">Подтвердите пароль</label>
+                    <input type="password" id="id_password2" name="password2" minlength="8" autocomplete="new-password" required>
+                </div>
+                <button type="submit" class="submit-btn">Создать аккаунт</button>
+                <div class="form-footer">
+                    Уже есть аккаунт? <a href="#" onclick="openLoginModal()">Войти</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; {% now "Y" %} MeerkatMind. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'meerkat_site/js/phone.js' %}?v=1"></script>
+    <script src="{% static 'notices.js' %}?v=1"></script>
+    <script src="{% static 'meerkat_site/js/script.js' %}?v=4"></script>
+</body>
+</html>

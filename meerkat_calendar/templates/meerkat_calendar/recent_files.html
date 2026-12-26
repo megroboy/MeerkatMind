@@ -1,0 +1,18 @@
+{% load static %}
+<section class="panel recent" data-available="{{ storage.available }}" data-free="{{ storage.free_label }}">
+    <div class="section-header">
+        <h2><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#folder"/></svg> Последние файлы</h2>
+        <a class="btn-icon" href="{% url 'meerkat_calendar:files' %}" aria-label="Все файлы"><svg class="icon arrow" aria-hidden="true"><use href="{% static 'icons.svg' %}#arrow"/></svg></a>
+    </div>
+    {% for file in recent_files %}
+    <a class="file-item" data-kind="{{ file.kind }}" href="{% url 'meerkat_calendar:download_file' file.id %}" title="Скачать {{ file.name }}">
+        <svg class="icon type-icon" aria-hidden="true"><use href="{% static 'file-icons.svg' %}#{{ file.kind }}"/></svg> <span>{{ file.name }}</span> <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#download"/></svg>
+    </a>
+    {% empty %}
+    <div class="empty-files">
+        <img src="{% static 'images/folder.svg' %}" width="62" height="52" alt="">
+        <div><p>Файлов пока нет</p>
+        <button onclick="openUploadModal()">Загрузить файл <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#upload"/></svg></button></div>
+    </div>
+    {% endfor %}
+</section>

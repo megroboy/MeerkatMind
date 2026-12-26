@@ -1,0 +1,37 @@
+# Local secrets and environment
+.django-secret-key*
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+local_settings.py
+
+# User data, exports and runtime files
+/media/
+/staticfiles/
+*.sqlite*
+*.db
+*.sql
+*.dump
+*.bak
+*.log
+/backups/
+
+# Python, tools and editors
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+.idea/
+.vscode/
+node_modules/
+.DS_Store
+Thumbs.db

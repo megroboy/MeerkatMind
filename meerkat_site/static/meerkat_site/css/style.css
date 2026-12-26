@@ -1,0 +1,54 @@
+.hero {
+    border-radius: 30px;
+    margin: 32px 0 52px;
+    background: #e1f3df url("/static/images/meerkat-hills.png") right 38% / cover no-repeat;
+    padding: 6% 6% 10%;
+}
+.hero h1 { font-size: clamp(42px, 5vw, 72px); letter-spacing: -.055em; line-height: 1.07; color: #173c26; }
+.hero p { margin: 22px 0 30px; max-width: min(440px, 48%); font-size: clamp(16px, 1.4vw, 19px); color: #3b5f46; }
+.hero .cta-button { padding: 0 24px; min-height: 52px; gap: 16px; font-size: 16px; }
+main h2 { font-size: clamp(23px, 2vw, 30px); margin-bottom: 22px; }
+.features, .about-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.card { padding: 28px; }
+.card .icon { width: 44px; height: 44px; padding: 10px; background: var(--mint); color: var(--green); border-radius: 12px; }
+.card h3 { margin: 22px 0 10px; font-size: 20px; }
+.card p, .about-row p { line-height: 1.7; color: var(--muted); }
+.about-row { margin-top: 48px; }
+#about { grid-column: span 2; max-width: 640px; padding-right: 24px; }
+#contact a { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 680; }
+#contact a:hover { text-decoration: underline; }
+#contact span { color: var(--muted); font-weight: 500; font-size: 14px; }
+.form-footer { text-align: center; font-size: 14px; color: var(--muted); padding-top: 20px; }
+.form-footer a { font-weight: 750; }
+#registrationForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+#registrationForm > :not(.form-group:has(#id_first_name, #id_last_name)) { grid-column: 1/-1; }
+@media (max-width: 930px) {
+    .nav-links { display: none; }
+    .features, .about-row { grid-template-columns: 1fr; gap: 14px; }
+    #about { grid-column: auto; margin-bottom: 16px; }
+    .hero { padding: 5% 5% 9%; }
+    .hero p { margin: 16px 0 21px; }
+    .card { padding: 22px; }
+}
+@media (max-width: 660px) {
+    .hero {
+        padding: 28px 22px 53%;
+        border-radius: 20px;
+        margin: 18px 0 28px;
+        background: linear-gradient(#def3df 0%, transparent 28%) bottom / 100% 49vw no-repeat,
+            #def3df url("/static/images/meerkat-hills.png") right bottom / 100% auto no-repeat;
+    }
+    .hero h1 { font-size: 38px; }
+    .hero p { max-width: 100%; }
+    .hero .cta-button { font-size: 14px; min-height: 44px; }
+    .header-row { gap: 4px; }
+    .buttons-container { gap: 0; }
+    .buttons-container .cta-button { padding: 0 7px; background: transparent; color: var(--green); box-shadow: none; }
+    .buttons-container .btn-icon { width: 26px; }
+    .logo { font-size: 18px; }
+    .logo img { width: 30px; height: 30px; margin-right: 5px; }
+}
+@media (max-width: 370px) {
+    .logo { font-size: 16px; }
+    .buttons-container .cta-button { font-size: 11px; }
+}

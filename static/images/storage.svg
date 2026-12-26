@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 104" fill="none">
+ <defs>
+  <linearGradient id="cover" x2=".28" y2="1"><stop stop-color="#7bc682"/><stop offset="1" stop-color="#409f59"/></linearGradient>
+ </defs>
+ <ellipse cx="73" cy="93" rx="64" ry="6" fill="#cfeace"/>
+ <circle cx="99" cy="28" r="22" fill="#ffe397"/>
+ <path d="M7 31q2-9 13-7a13 13 0 0 1 25 0q13-2 14 7m49 4q1-6 7-5a9 9 0 0 1 18 1q8-2 10 4" fill="white"/>
+ <path d="M29 91Q8 89 6 68q21 2 23 23M103 91q4-37 34-40-2 33-34 40" fill="#93cc92"/>
+ <path d="M41 92Q16 78 21 51q21 11 20 41m64 0q16-21 34-16-5 15-34 16" fill="#62ad69"/>
+ <g transform="rotate(-6 70 61)">
+  <path d="M28 39q0-6 6-6h23l10 9h38q7 0 7 7v34q0 7-7 7H36q-8 0-8-7Z" fill="#2d8148"/>
+  <rect x="49" y="38" width="59" height="44" rx="4" fill="#c8e8c9" transform="rotate(10 78 60)"/>
+  <rect x="42" y="31" width="59" height="48" rx="5" fill="white" transform="rotate(6 71 55)"/>
+  <path stroke="#d4ead4" stroke-width="3" stroke-linecap="round" d="m52 39 29 3m-30 4 15 1"/>
+  <path d="M29 83l6-24q1-6 8-6h70q7 0 5 7l-6 24q-2 6-9 6H35q-7 0-6-7Z" fill="url(#cover)"/>
+  <path d="M62 75q-6-7 4-10 5-12 15-1 10 1 5 11Z" fill="white"/>
+ </g>
+</svg>

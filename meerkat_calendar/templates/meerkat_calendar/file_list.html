@@ -1,0 +1,79 @@
+{% load static %}
+<div class="files-grid" data-available="{{ storage.available }}" data-free="{{ storage.free_label }}">
+    <section class="panel file-browser" aria-label="Список файлов">
+        <div class="file-toolbar">
+            <h2><span id="fileHeading">Все файлы</span> <span id="fileCount" aria-live="polite">{{ user_files|length }}</span></h2>
+            {% if user_files %}
+            <label class="file-search">
+                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#search"/></svg>
+                <input type="search" id="fileSearch" placeholder="Поиск файлов" aria-label="Поиск файлов">
+                <button type="button" class="btn-icon" aria-label="Очистить поиск" id="fileClear">×</button>
+            </label>
+            <select id="fileSort" aria-label="Сортировка файлов">
+                <option value="recent">Сначала новые</option>
+                <option value="name">По названию</option>
+                <option value="size">По размеру</option>
+            </select>
+            {% endif %}
+        </div>
+        {% if user_files %}
+        <div class="file-columns" aria-hidden="true"><span>Название</span><span>Размер</span><span>Загружен</span></div>
+        <div id="fileRows">
+            {% for file in user_files %}
+            <article class="file-row" data-kind="{{ file.kind }}" data-size="{{ file.file_size }}" data-index="{{ forloop.counter0 }}">
+                <div class="file-info">
+                    <svg class="icon type-icon" aria-hidden="true"><use href="{% static 'file-icons.svg' %}#{{ file.kind }}"/></svg>
+                    <div>
+                        <h3>{{ file.name }}</h3>
+                        {% if file.description %}<p>{{ file.description }}</p>{% endif %}
+                    </div>
+                </div>
+                <span class="file-size">{{ file.file_size|filesizeformat }}</span>
+                <time datetime="{{ file.uploaded_at|date:'c' }}">{{ file.uploaded_at|date:"d.m.Y" }} <span>{{ file.uploaded_at|date:"H:i" }}</span></time>
+                <div class="file-actions">
+                    <a href="{% url 'meerkat_calendar:download_file' file.id %}" class="btn-icon" title="Скачать" aria-label="Скачать {{ file.name }}">
+                        <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#download"/></svg>
+                    </a>
+                    <form data-confirm="Удалить файл?" data-title="{{ file.name }}" method="post" action="{% url 'meerkat_calendar:delete_file' file.id %}">
+                        {% csrf_token %}
+                        <button class="btn-icon" title="Удалить файл" aria-label="Удалить {{ file.name }}"><svg class="icon trash" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg></button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        <div class="no-files" id="fileNotFound" hidden>
+            <h2>Файлов не найдено</h2>
+            <button type="button" class="btn-secondary" id="resetFiles">Сбросить фильтры</button>
+        </div>
+        {% else %}
+        <div class="no-files">
+            <img src="{% static 'images/folder.svg' %}" alt="">
+            <h2>Файлов пока нет</h2>
+            <p>Перетащите файл сюда или выберите его на устройстве.</p>
+            <button type="button" class="btn-secondary" onclick="openUploadModal()">Выбрать файл</button>
+        </div>
+        {% endif %}
+    </section>
+    <aside class="panel file-storage">
+        <div class="storage-cover">
+            <h2>Хранилище</h2>
+            <p><strong>{{ storage.used|filesizeformat }}</strong> из {{ storage.limit|filesizeformat|cut:',0' }}</p>
+            <progress value="{{ storage.used }}" max="{{ storage.limit }}" aria-label="Занято места"></progress>
+        </div>
+        {% if groups %}
+        <div class="file-groups" role="group" aria-label="Фильтр по типу">
+            <button type="button" data-kind="all" aria-pressed="true">
+                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#folder"/></svg>
+                <span>Все файлы</span><small>{{ user_files|length }}</small>
+            </button>
+            {% for group in groups %}
+            <button type="button" data-kind="{{ group.kind }}" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="{% static 'file-icons.svg' %}#{{ group.kind }}"/></svg>
+                <span>{{ group.title }}</span><small>{{ group.count }}</small><span class="group-size">{{ group.size|filesizeformat }}</span>
+            </button>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </aside>
+</div>

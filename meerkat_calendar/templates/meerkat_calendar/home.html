@@ -1,0 +1,596 @@
+{% extends 'meerkat_calendar/base.html' %}
+{% load static %}
+
+{% block title %}Календарь · MeerkatMind{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>{{ greeting }}{% if user.first_name %}, {{ user.first_name }}{% endif %}!</h1>
+        <p id="todayLabel">{% now "l, j E Y" %}</p>
+    </div>
+    <button class="cta-button" onclick="newEventToday()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> Новое событие</button>
+</div>
+
+<div class="dashboard-layout">
+    <section class="panel planner" aria-label="Календарь">
+        <div class="calendar-header">
+            <h2 id="currentMonth" aria-live="polite"></h2>
+            <div class="month-nav">
+                <button class="btn-icon" aria-label="Предыдущий месяц" onclick="changeMonth(-1)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#left"/></svg></button>
+                <button class="today-btn" onclick="goToToday()">Сегодня</button>
+                <button class="btn-icon" aria-label="Следующий месяц" onclick="changeMonth(1)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#right"/></svg></button>
+            </div>
+            <div class="view-switch" role="group" aria-label="Вид календаря">
+                <button id="gridView" aria-pressed="true" onclick="setCalendarView(false)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#grid"/></svg> Месяц</button>
+                <button id="listView" aria-pressed="false" onclick="setCalendarView(true)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#list"/></svg> Список</button>
+            </div>
+        </div>
+        <div class="calendar">
+            <div id="calendarViews">
+                <div id="monthView">
+                    <div class="calendar-weekdays" id="weekdays">
+                        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+                    </div>
+                    <div class="month-pages">
+                        <div class="calendar-days" id="calendarDays"></div>
+                    </div>
+                </div>
+                <div id="agenda" inert></div>
+            </div>
+            <p class="load-error" id="calendarError" hidden>Не удалось загрузить события. <button onclick="generateCalendar()">Повторить</button></p>
+        </div>
+    </section>
+
+    <aside class="sidebar">
+        <section class="panel streak" id="streakCard" data-state="{{ streak.state }}">
+            <div class="streak-picture">
+                <h2><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#flame"/></svg> <span id="streakHeading">Моя серия</span></h2>
+                <div class="streak-score"><strong id="currentStreak">–</strong> <span id="dayUnit"></span></div>
+                <div class="streak-steps" aria-hidden="true">
+                    {% for step in streak_steps %}<i></i>{% endfor %}
+                </div>
+                <p id="streakMessage"></p>
+            </div>
+            <div class="streak-stats">
+                <span><svg class="icon trophy" aria-hidden="true"><use href="{% static 'icons.svg' %}#trophy"/></svg> Рекорд <b id="longestStreak">–</b></span>
+                <span><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#bolt"/></svg> Активности <b id="totalActivities">–</b></span>
+            </div>
+        </section>
+
+        {% include 'meerkat_calendar/task_list.html' %}
+
+        {% include 'meerkat_calendar/recent_files.html' %}
+    </aside>
+</div>
+
+{% include 'meerkat_calendar/upload_modal.html' %}
+{% include 'meerkat_calendar/day_modal.html' %}
+
+<div id="taskModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-content">
+        <button class="close" type="button" aria-label="Закрыть" onclick="closeTaskModal()">×</button>
+        <h2 id="taskModalTitle"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#check"/></svg> Новая задача</h2>
+        <form method="post" action="{% url 'meerkat_calendar:create_task' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="taskTitle">Задача</label>
+                <input type="text" id="taskTitle" name="title" required placeholder="Что нужно сделать?">
+            </div>
+            <div class="form-group">
+                <label>Приоритет</label>
+                <div class="priority-options-create">
+                    <label class="priority-option-create">
+                        <input type="radio" name="priority" value="low" checked>
+                        <span class="priority-radio">
+                            <span class="priority-icon" data-priority="low"></span>
+                            Низкий
+                        </span>
+                    </label>
+                    <label class="priority-option-create">
+                        <input type="radio" name="priority" value="medium">
+                        <span class="priority-radio">
+                            <span class="priority-icon" data-priority="medium"></span>
+                            Средний
+                        </span>
+                    </label>
+                    <label class="priority-option-create">
+                        <input type="radio" name="priority" value="high">
+                        <span class="priority-radio">
+                            <span class="priority-icon" data-priority="high"></span>
+                            Высокий
+                        </span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeTaskModal()">Отмена</button>
+                <button type="submit" class="submit-btn">Добавить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ streak|json_script:"initialStreak" }}
+<script>
+let currentDate = new Date();
+let selectedDate = null;
+let eventsData = {};
+let monthRequest = 0;
+let displayedMonth = null;
+let stopMonthSlide = null;
+
+function localDateKey(date) {
+    return formatDate(date.getFullYear(), date.getMonth() + 1, date.getDate());
+}
+
+function dateLabel(date, options) {
+    const text = date.toLocaleDateString('ru-RU', options);
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function setCalendarView(list) {
+    const agenda = document.getElementById('agenda');
+    if (agenda.inert === !list) return;
+    stopMonthSlide?.();
+    const views = document.getElementById('calendarViews');
+    const height = views.getBoundingClientRect().height;
+    views.getAnimations().forEach(animation => animation.cancel());
+    document.getElementById('gridView').setAttribute('aria-pressed', !list);
+    document.getElementById('listView').setAttribute('aria-pressed', list);
+    document.getElementById('monthView').inert = list;
+    agenda.inert = !list;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        views.animate([{height: height + 'px'}, {height: views.offsetHeight + 'px'}],
+            {duration: 320, easing: 'cubic-bezier(.25,.8,.25,1)'});
+    }
+}
+
+function goToToday() {
+    currentDate = new Date();
+    setCalendarView(false);
+    generateCalendar();
+}
+
+function newEventToday() {
+    const today = new Date();
+    if (today.getFullYear() !== currentDate.getFullYear() || today.getMonth() !== currentDate.getMonth()) {
+        currentDate = today;
+        generateCalendar();
+    }
+    openDayEventsModal(today.getDate(), true);
+}
+
+function prepareMonthSlide(monthIndex) {
+    const direction = displayedMonth === null ? 0 : Math.sign(monthIndex - displayedMonth);
+    displayedMonth = monthIndex;
+    stopMonthSlide?.();
+    if (!direction || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const days = byId('calendarDays');
+    const pages = days.parentElement;
+    const agenda = byId('agenda');
+    const previous = agenda.inert ? days.cloneNode(true) : null;
+    const height = pages.offsetHeight;
+    const timing = {duration: 320, easing: 'cubic-bezier(.25,.8,.25,1)'};
+    const animations = [];
+    function slide(element, from, to) {
+        animations.push(element.animate([from, to], timing));
+    }
+
+    return () => {
+        slide(byId('currentMonth'), {translate: direction * 16 + 'px', opacity: 0},
+            {translate: '0px', opacity: 1});
+        if (previous) {
+            previous.removeAttribute('id');
+            previous.inert = true;
+            previous.classList.add('previous-month');
+            pages.append(previous);
+            slide(previous, {translate: '0%'}, {translate: direction * -100 + '%'});
+            slide(days, {translate: direction * 100 + '%'}, {translate: '0%'});
+            slide(pages, {height: height + 'px'}, {height: days.offsetHeight + 'px'});
+        } else {
+            slide(agenda, {translate: direction * 12 + '%', opacity: 0}, {translate: '0%', opacity: 1});
+        }
+        // Remove the outgoing grid immediately if another navigation interrupts the slide.
+        const finish = () => {
+            if (stopMonthSlide !== finish) return;
+            stopMonthSlide = null;
+            previous?.remove();
+            animations.forEach(animation => animation.cancel());
+        };
+        stopMonthSlide = finish;
+        animations.at(-1).onfinish = finish;
+    };
+}
+
+async function generateCalendar(afterSave = false) {
+    const requestId = ++monthRequest;
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const startSlide = prepareMonthSlide(year * 12 + month);
+    document.getElementById('currentMonth').textContent =
+        dateLabel(currentDate, {month: 'long'}) + ' ' + year;
+    const error = document.getElementById('calendarError');
+    const agenda = document.getElementById('agenda');
+    error.hidden = true;
+    eventsData = {};
+    renderCalendarDays(year, month);
+    agenda.textContent = 'Загрузка событий…';
+    startSlide?.();
+    try {
+        const response = await fetch(`/calendar/events/api/${year}/${month + 1}/`);
+        if (!response.ok) throw new Error(response.status);
+        const {events} = await response.json();
+        if (requestId !== monthRequest) return;
+        for (const event of events) (eventsData[event.date] ??= []).push(event);
+        renderCalendarDays(year, month);
+        renderAgenda(events);
+        if (selectedDate) renderDay();
+        return true;
+    } catch {
+        if (requestId !== monthRequest) return;
+        error.hidden = false;
+        if (afterSave) {
+            if (selectedDate) closeEventModal();
+            notify('Изменения сохранены. Обновите календарь, чтобы увидеть их.', true);
+        } else if (selectedDate) {
+            notify('Не удалось загрузить расписание.', true);
+        }
+        agenda.textContent = '';
+        return false;
+    }
+}
+
+function renderCalendarDays(year, month) {
+    const days = document.getElementById('calendarDays');
+    const today = localDateKey(new Date());
+    const offset = (new Date(year, month, 1).getDay() + 6) % 7;
+    const count = new Date(year, month + 1, 0).getDate();
+    const cells = Math.ceil((offset + count) / 7) * 7;
+    days.replaceChildren();
+    for (let i = 0; i < cells; i++) {
+        const day = i - offset + 1;
+        const date = new Date(year, month, day);
+        const key = localDateKey(date);
+        const outside = day < 1 || day > count;
+        const cell = document.createElement(outside ? 'span' : 'button');
+        cell.className = 'calendar-day';
+        const number = document.createElement('span');
+        number.textContent = date.getDate();
+        cell.append(number);
+        days.append(cell);
+        if (outside) {
+            cell.classList.add('outside');
+            cell.setAttribute('aria-hidden', 'true');
+            continue;
+        }
+        if (key === today) {
+            cell.classList.add('today');
+            cell.setAttribute('aria-current', 'date');
+        }
+        const events = eventsData[key] || [];
+        const label = dateLabel(date, {day: 'numeric', month: 'long'});
+        cell.setAttribute('aria-label', events.length ? label + ', событий ' + events.length : label);
+        if (events.length) {
+            const dots = document.createElement('span');
+            dots.className = 'event-dots';
+            for (const event of events.slice(0, 4)) {
+                const dot = document.createElement('i');
+                dot.style.backgroundColor = event.color;
+                dots.append(dot);
+            }
+            cell.append(dots);
+            cell.title = events.map(event => event.title).join(', ');
+        }
+        cell.addEventListener('click', () => openDayEventsModal(day));
+    }
+}
+
+function renderAgenda(events) {
+    const agenda = document.getElementById('agenda');
+    agenda.replaceChildren();
+    if (!events.length) {
+        const empty = document.createElement('p');
+        empty.textContent = 'В этом месяце пока нет событий';
+        agenda.append(empty);
+    }
+    for (const event of events) {
+        const date = new Date(event.date + 'T12:00:00');
+        const row = document.createElement('button');
+        const when = document.createElement('time');
+        const title = document.createElement('strong');
+        when.textContent = dateLabel(date, {day:'numeric', month:'short'}) + ' · ' +
+            (event.time ? formatTime(event.time) : 'Весь день');
+        title.textContent = event.title;
+        title.style.borderColor = event.color;
+        row.append(when, title);
+        row.addEventListener('click', () => openDayEventsModal(date.getDate()));
+        agenda.append(row);
+    }
+}
+
+function formatDate(year, month, day) {
+    return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function changeMonth(direction) {
+    currentDate.setMonth(currentDate.getMonth() + direction, 1);
+    generateCalendar();
+}
+
+function formatTime(timeString) {
+    const time = new Date(`2000-01-01T${timeString}`);
+    return time.toLocaleTimeString('ru-RU', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+let editingEvent = null;
+const byId = id => document.getElementById(id);
+
+function openDayEventsModal(day, compose = false) {
+    const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+    byId('eventModal').style.display = 'block';
+    resetComposer();
+    selectDay(date);
+    if (compose && byId('eventForm').hidden) startEvent();
+    const target = byId('eventForm').hidden ? 'addAnother' : 'eventTitle';
+    byId(target).focus({preventScroll: true});
+}
+
+function dayEvents() {
+    return eventsData[localDateKey(selectedDate)] || [];
+}
+
+function shiftDay(offset) {
+    const next = new Date(selectedDate);
+    next.setDate(next.getDate() + offset);
+    selectDay(next);
+}
+
+function pickEventDate(input) {
+    const date = new Date(input.value + 'T12:00:00');
+    if (!input.value || !input.validity.valid || isNaN(date)) {
+        input.value = localDateKey(selectedDate);
+        return;
+    }
+    selectDay(date);
+}
+
+function selectDay(date) {
+    if (date.getFullYear() < 1 || date.getFullYear() > 9999) return;
+    selectedDate = date;
+    const key = localDateKey(date);
+    byId('eventDate').value = key;
+    byId('eventForm').elements.date.value = key;
+    byId('dayTitle').textContent = dateLabel(date, {day: 'numeric', month: 'long'});
+    byId('daySubtitle').textContent = dateLabel(date, {weekday: 'long'}) + ' · ' + date.getFullYear();
+    if (date.getMonth() !== currentDate.getMonth() || date.getFullYear() !== currentDate.getFullYear()) {
+        currentDate = new Date(date);
+        generateCalendar();
+    }
+    renderDay();
+}
+
+function renderDay() {
+    if (!dayEvents().length && byId('eventForm').hidden) prepareEvent();
+    const strip = byId('dayStrip');
+    strip.replaceChildren();
+    const weekday = (selectedDate.getDay() + 6) % 7;
+    for (let i = 0; i < 7; i++) {
+        const date = new Date(selectedDate);
+        date.setDate(date.getDate() + i - weekday);
+        const button = document.createElement('button');
+        const number = document.createElement('b');
+        number.textContent = date.getDate();
+        button.append(dateLabel(date, {weekday: 'short'}), number);
+        button.setAttribute('aria-label', dateLabel(date, {day: 'numeric', month: 'long'}));
+        button.setAttribute('aria-pressed', i === weekday);
+        if (eventsData[localDateKey(date)]?.length) button.classList.add('planned');
+        button.onclick = () => selectDay(date);
+        strip.append(button);
+    }
+
+    const list = byId('dayEventsList');
+    list.replaceChildren();
+    for (const event of dayEvents()) {
+        const row = byId('eventRow').content.firstElementChild.cloneNode(true);
+        row.style.setProperty('--event-color', event.color);
+        row.querySelector('time').textContent = event.time ? formatTime(event.time) : 'Весь день';
+        row.querySelector('h4').textContent = event.title;
+        row.querySelector('p').textContent = event.description;
+        row.querySelector('button').onclick = () => startEvent(event);
+        const remove = row.querySelector('form');
+        remove.action = `/calendar/events/delete/${event.id}/`;
+        remove.dataset.title = event.title;
+        if (editingEvent?.id === event.id) row.hidden = true;
+        list.append(row);
+    }
+    byId('addAnother').hidden = !byId('eventForm').hidden;
+}
+
+function resetComposer() {
+    const form = byId('eventForm');
+    editingEvent = null;
+    form.reset();
+    form.hidden = true;
+    byId('eventDetails').open = false;
+}
+
+function prepareEvent(event = null) {
+    resetComposer();
+    editingEvent = event;
+    const form = byId('eventForm');
+    form.action = event ? `/calendar/events/update/${event.id}/` : "{% url 'meerkat_calendar:create_event' %}";
+    form.elements.date.value = localDateKey(selectedDate);
+    form.elements.title.value = event?.title || '';
+    form.elements.description.value = event?.description || '';
+    form.elements.color.value = event?.color || '#51cf66';
+    byId('allDay').checked = !event?.time;
+    byId('eventTime').value = event?.time?.slice(0, 5) || '';
+    toggleEventTime();
+    byId('eventDetails').open = !!event?.description;
+    byId('composerTitle').textContent = event ? 'Редактировать событие' : 'Новое событие';
+    byId('saveEvent').textContent = event ? 'Сохранить изменения' : 'Добавить событие';
+    form.hidden = false;
+}
+
+function startEvent(event = null) {
+    prepareEvent(event);
+    renderDay();
+    byId('eventTitle').focus();
+}
+
+function toggleEventTime() {
+    const input = byId('eventTime');
+    input.disabled = byId('allDay').checked;
+    byId('timeOptions').inert = input.disabled;
+    if (!input.disabled && !input.value) input.value = '09:00';
+}
+
+function chooseTime(time) {
+    byId('eventTime').value = time;
+    byId('eventTime').focus();
+}
+
+function cancelEvent() {
+    const original = editingEvent?.date;
+    resetComposer();
+    if (original) selectDay(new Date(original + 'T12:00:00'));
+    else if (dayEvents().length) renderDay();
+    else closeEventModal();
+}
+
+function closeEventModal() {
+    byId('eventModal').style.display = 'none';
+    selectedDate = null;
+    resetComposer();
+}
+
+async function eventSaved(form) {
+    if (form.id === 'eventForm' && selectedDate) resetComposer();
+    const refreshed = await generateCalendar(true);
+    if (selectedDate && !byId('addAnother').hidden) byId('addAnother').focus({preventScroll: true});
+    return refreshed;
+}
+
+function openTaskModal() {
+    document.getElementById('taskModal').style.display = 'block';
+}
+
+function closeTaskModal() {
+    document.getElementById('taskModal').style.display = 'none';
+}
+
+async function saveTaskStatus(checkbox) {
+    const form = checkbox.form;
+    if (form.getAttribute('aria-busy') === 'true') return;
+    const error = form.querySelector('[role="alert"]');
+    error.textContent = '';
+    form.setAttribute('aria-busy', 'true');
+    try {
+        // Keep clicks responsive, but only send one change per task at a time.
+        while (checkbox.checked !== checkbox.defaultChecked) {
+            const completed = checkbox.checked;
+            const body = new FormData(form);
+            body.set('completed', String(completed));
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
+                body,
+                redirect: 'error'
+            });
+            if (!response.ok || (await response.json()).completed !== completed) {
+                throw new Error('Не удалось сохранить статус');
+            }
+            checkbox.defaultChecked = completed;
+        }
+    } catch {
+        checkbox.checked = checkbox.defaultChecked;
+        error.textContent = 'Не удалось сохранить. Попробуйте ещё раз.';
+    } finally {
+        form.removeAttribute('aria-busy');
+    }
+}
+
+function togglePriorityDropdown(taskId) {
+    const menu = document.getElementById('priorityMenu' + taskId);
+    const allMenus = document.querySelectorAll('.priority-menu');
+
+    allMenus.forEach(m => {
+        if (m !== menu) {
+            m.style.display = 'none';
+        }
+    });
+
+    if (menu.style.display === 'block') {
+        menu.style.display = 'none';
+    } else {
+        menu.style.display = 'block';
+    }
+}
+
+document.addEventListener('click', function(event) {
+    if (!event.target.closest('.priority-dropdown')) {
+        document.querySelectorAll('.priority-menu').forEach(menu => {
+            menu.style.display = 'none';
+        });
+    }
+});
+
+function dayWord(count) {
+    const form = new Intl.PluralRules('ru').select(count);
+    return {one: 'день', few: 'дня', many: 'дней'}[form] || 'дней';
+}
+
+function renderStreak(data) {
+    const {state, progress_days: days, current_streak: count, threshold} = data;
+    byId('streakCard').dataset.state = state;
+    byId('streakHeading').textContent = count
+        ? (state === 'paused' ? 'Серия на паузе' : 'Моя серия')
+        : (state === 'broken' ? 'Серия прервана' : 'До старта серии');
+    byId('currentStreak').textContent = days;
+    byId('dayUnit').textContent = count ? dayWord(count) + ' подряд' : 'из ' + threshold + ' дней';
+    byId('longestStreak').textContent = data.longest_streak || '–';
+    byId('totalActivities').textContent = data.total_activities;
+    const steps = document.querySelectorAll('.streak-steps i');
+    steps.forEach((step, index) => step.classList.toggle('filled', index < days));
+    byId('streakMessage').textContent = {
+        new: 'Создайте первую задачу',
+        starting: days === threshold - 1 ? 'Ещё один день!' : 'Продолжайте завтра',
+        active: 'Так держать!',
+        paused: 'Добавьте задачу сегодня',
+        broken: 'Начните заново',
+    }[state];
+}
+
+let streakRequest = 0;
+async function loadStreakInfo() {
+    const requestId = ++streakRequest;
+    try {
+        const response = await fetch('/calendar/streak/info/', {cache: 'no-store'});
+        if (!response.ok) throw new Error(response.status);
+        const data = await response.json();
+        if (requestId === streakRequest) renderStreak(data);
+    } catch {
+        if (requestId === streakRequest) byId('streakMessage').textContent = 'Данные недоступны';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('todayLabel').textContent = dateLabel(new Date(), {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+    generateCalendar();
+    renderStreak(JSON.parse(byId('initialStreak').textContent));
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadStreakInfo();
+    });
+    setInterval(loadStreakInfo, 30000);
+});
+</script>
+{% endblock %}

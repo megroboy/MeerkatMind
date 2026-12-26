@@ -1,0 +1,106 @@
+{% extends 'meerkat_calendar/base.html' %}
+{% load static %}
+{% block title %}Мой профиль · MeerkatMind{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'meerkat_site/css/password.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'meerkat_site/css/profile.css' %}?v=2">
+{% endblock %}
+{% block content %}
+<div class="account">
+    <a class="calendar-back" href="{% url 'meerkat_calendar:home' %}"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#left"/></svg> К календарю</a>
+    <h1>Мой профиль</h1>
+    <form method="post" enctype="multipart/form-data" id="profileForm" data-avatar-url="{% url 'profile_avatar' %}">
+        {% csrf_token %}
+        <section class="panel portrait" aria-label="Фото профиля">
+            <div class="portrait-cover"></div>
+            {% include 'meerkat_site/avatar.html' %}
+            <h2>{{ user.get_full_name|default:user.username }}</h2>
+            <p class="account-email">{{ user.email }}</p>
+            <label class="btn-secondary photo-picker">
+                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}?v=2#camera"/></svg>
+                <span>{% if user.userprofile.avatar %}Заменить фото{% else %}Загрузить фото{% endif %}</span>
+                <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" aria-describedby="photoHint error-avatar">
+            </label>
+            <p id="photoHint">JPG, PNG или WebP до 5 МБ</p>
+            <p class="field-error" id="error-avatar" role="alert">{{ form.avatar.errors|join:" " }}</p>
+            <input type="hidden" name="remove_avatar" value="">
+            <button type="button" id="removePhoto" {% if not user.userprofile.avatar %}hidden{% endif %}>Удалить фото</button>
+            <div class="account-actions">
+                <button type="button" aria-haspopup="dialog" aria-controls="passwordDialog">
+                    <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#lock"/></svg> Изменить пароль
+                </button>
+                <button type="button" aria-haspopup="dialog" aria-controls="accountDeleteDialog" class="danger">
+                    <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg> Удалить аккаунт
+                </button>
+            </div>
+        </section>
+        <section class="panel account-fields" aria-labelledby="personalHeading">
+            <h2 id="personalHeading">Личные данные</h2>
+            <div class="form-row">
+                {% include 'meerkat_site/profile_field.html' with field=form.first_name %}
+                {% include 'meerkat_site/profile_field.html' with field=form.last_name %}
+            </div>
+            {% include 'meerkat_site/profile_field.html' with field=form.email hint="Эта почта используется для входа." %}
+            {% include 'meerkat_site/profile_field.html' with field=form.phone %}
+            <div class="password-check">
+                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}?v=2#lock"/></svg>
+                <div>
+                    <h3>Подтверждение изменений</h3>
+                    <p>Введите текущий пароль, чтобы сохранить данные.</p>
+                </div>
+            </div>
+            {% include 'meerkat_site/profile_field.html' with field=form.password %}
+            <div class="form-actions">
+                <button type="reset" class="btn-secondary">Отмена</button>
+                <button type="submit" class="submit-btn">Сохранить изменения</button>
+            </div>
+        </section>
+    </form>
+    <dialog class="account-dialog" id="passwordDialog" aria-labelledby="passwordHeading">
+        <form method="post" action="{% url 'change_password' %}">
+            {% csrf_token %}
+            <button type="button" class="close" aria-label="Закрыть">×</button>
+            <h2 id="passwordHeading">Изменить пароль</h2>
+            <div class="form-group">
+                <label for="currentPassword">Текущий пароль</label>
+                <input type="password" id="currentPassword" name="old_password" autocomplete="current-password" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="newPassword">Новый пароль</label>
+                <input type="password" id="newPassword" name="new_password1" minlength="8" autocomplete="new-password" required aria-describedby="passwordHint">
+                {% include 'meerkat_site/password_strength.html' %}
+            </div>
+            <div class="form-group">
+                <label for="repeatPassword">Повторите новый пароль</label>
+                <input type="password" id="repeatPassword" name="new_password2" minlength="8" autocomplete="new-password" required>
+            </div>
+            <p class="field-error" role="alert"></p>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary">Отмена</button>
+                <button type="submit" class="submit-btn">Изменить пароль</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog class="account-dialog" id="accountDeleteDialog" aria-labelledby="deleteAccountHeading" aria-describedby="accountWarning">
+        <form method="post" action="{% url 'delete_account' %}">
+            {% csrf_token %}
+            <button type="button" class="close" aria-label="Закрыть">×</button>
+            <h2 id="deleteAccountHeading">Удалить аккаунт?</h2>
+            <p id="accountWarning">Профиль, события, задачи, цели, заметки и загруженные файлы будут удалены навсегда. Восстановить их не получится.</p>
+            <div class="form-group">
+                <label for="deletePassword">Текущий пароль</label>
+                <input type="password" id="deletePassword" name="password" autocomplete="current-password" required autofocus>
+            </div>
+            <label class="delete-consent"><input type="checkbox" name="confirm" value="yes" required> Подтверждаю удаление аккаунта и всех моих данных</label>
+            <p class="field-error" role="alert"></p>
+            <div class="form-actions">
+                <button type="button" class="btn-secondary">Отмена</button>
+                <button type="submit" class="submit-btn">Удалить навсегда</button>
+            </div>
+        </form>
+    </dialog>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'meerkat_site/js/phone.js' %}?v=1"></script>
+<script src="{% static 'meerkat_site/js/profile.js' %}?v=2"></script>{% endblock %}
