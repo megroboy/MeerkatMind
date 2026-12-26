@@ -1,0 +1,262 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MeerkatMind\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Загрузка событий…"
+msgstr "Loading events…"
+
+msgid "Изменения сохранены. Обновите календарь, чтобы увидеть их."
+msgstr "Changes saved. Refresh the calendar to see them."
+
+msgid "Не удалось загрузить расписание."
+msgstr "Couldn’t load your schedule."
+
+msgid ", событий "
+msgstr ", events: "
+
+msgid "В этом месяце пока нет событий"
+msgstr "No events this month yet"
+
+msgid "Весь день"
+msgstr "All day"
+
+msgid "Редактировать событие"
+msgstr "Edit event"
+
+msgid "Новое событие"
+msgstr "New event"
+
+msgid "Сохранить изменения"
+msgstr "Save changes"
+
+msgid "Добавить событие"
+msgstr "Add event"
+
+msgid "Не удалось сохранить статус"
+msgstr "Couldn’t save status"
+
+msgid "Не удалось сохранить. Попробуйте ещё раз."
+msgstr "Couldn’t save. Please try again."
+
+msgid "день"
+msgstr "day"
+
+msgid "дня"
+msgstr "days"
+
+msgid "дней"
+msgstr "days"
+
+msgid "Серия на паузе"
+msgstr "Streak paused"
+
+msgid "Моя серия"
+msgstr "My streak"
+
+msgid "Серия прервана"
+msgstr "Streak broken"
+
+msgid "До старта серии"
+msgstr "Start a streak"
+
+msgid " подряд"
+msgstr " in a row"
+
+msgid "из "
+msgstr "of "
+
+msgid " дней"
+msgstr " days"
+
+msgid "Создайте первую задачу"
+msgstr "Create your first task"
+
+msgid "Ещё один день!"
+msgstr "One more day!"
+
+msgid "Продолжайте завтра"
+msgstr "Keep going tomorrow"
+
+msgid "Так держать!"
+msgstr "Keep it up!"
+
+msgid "Добавьте задачу сегодня"
+msgstr "Add a task today"
+
+msgid "Начните заново"
+msgstr "Start again"
+
+msgid "Данные недоступны"
+msgstr "Data unavailable"
+
+msgid "Переименовать группу"
+msgstr "Rename group"
+
+msgid "Новая группа"
+msgstr "New group"
+
+msgid "Сохранить"
+msgstr "Save"
+
+msgid "Создать группу"
+msgstr "Create group"
+
+msgid "Без группы"
+msgstr "Ungrouped"
+
+msgid "Выберите файл или перетащите сюда"
+msgstr "Choose a file or drop it here"
+
+msgid "Свободно "
+msgstr "Available: "
+
+msgid "Этот файл не поместится. Выберите файл поменьше или освободите место."
+msgstr "This file won’t fit. Choose a smaller file or free up space."
+
+msgid "Сохранение…"
+msgstr "Saving…"
+
+msgid "Загрузить"
+msgstr "Upload"
+
+msgid "Загрузка…"
+msgstr "Uploading…"
+
+msgid "Перетащите один файл за раз."
+msgstr "Drop one file at a time."
+
+msgid "Все цели достигнуты!"
+msgstr "All goals reached!"
+
+msgid "Здесь появятся сроки ваших целей."
+msgstr "Your goal deadlines will appear here."
+
+msgid "Сегодня"
+msgstr "Today"
+
+msgid "Завтра"
+msgstr "Tomorrow"
+
+msgid "Завершено"
+msgstr "Completed"
+
+msgid "В процессе"
+msgstr "In progress"
+
+msgid "Не начато"
+msgstr "Not started"
+
+msgid "Цель достигнута!"
+msgstr "Goal reached!"
+
+msgid "Не удалось сохранить прогресс. Попробуйте ещё раз."
+msgstr "Couldn’t save progress. Please try again."
+
+msgid "Изменить цель"
+msgstr "Edit goal"
+
+msgid "Новая цель"
+msgstr "New goal"
+
+msgid "Создать цель"
+msgstr "Create goal"
+
+msgid "Не удалось загрузить заметки."
+msgstr "Couldn’t load notes."
+
+msgid "Это действие нельзя отменить."
+msgstr "This action cannot be undone."
+
+msgid "Не удалось сохранить изменения."
+msgstr "Couldn’t save changes."
+
+msgid "Загрузка не подтверждена. Проверьте соединение и список файлов."
+msgstr "Upload not confirmed. Check your connection and file list."
+
+msgid "Сохранено, но список не обновился. Обновите страницу."
+msgstr "Saved, but the list didn’t update. Refresh the page."
+
+msgid ""
+"Не удалось подтвердить сохранение. Проверьте соединение и вход в аккаунт."
+msgstr ""
+"Couldn’t confirm the save. Check your connection and make sure you’re signed"
+" in."
+
+msgid "Минимум 8 символов"
+msgstr "At least 8 characters"
+
+msgid "Нужно минимум 8 символов"
+msgstr "At least 8 characters required"
+
+msgid "Добавьте буквы. Одни цифры не подходят."
+msgstr "Add letters. A password can’t contain only numbers."
+
+msgid "Избегайте повторов и простых сочетаний"
+msgstr "Avoid repeated characters and common patterns"
+
+msgid "Удлините пароль или добавьте спецсимволы"
+msgstr "Try a longer password or add special characters"
+
+msgid "Добавьте цифры или заглавные буквы"
+msgstr "Add numbers or uppercase letters"
+
+msgid "Введите минимум 8 символов."
+msgstr "Enter at least 8 characters."
+
+msgid "Слабый"
+msgstr "Weak"
+
+msgid "Средний"
+msgstr "Medium"
+
+msgid "Сильный"
+msgstr "Strong"
+
+msgid "Страна и телефонный код"
+msgstr "Country and calling code"
+
+msgid "Номера этой страны недоступны."
+msgstr "Phone numbers from this country are unavailable."
+
+msgid "Проверьте код страны."
+msgstr "Check the country code."
+
+msgid ""
+"Не удалось подтвердить результат. Проверьте соединение и вход в аккаунт."
+msgstr ""
+"Couldn’t confirm the result. Check your connection and make sure you’re "
+"signed in."
+
+msgid "Заменить фото"
+msgstr "Change photo"
+
+msgid "Загрузить фото"
+msgstr "Upload photo"
+
+msgid "Выберите JPG, PNG или WebP до 5 МБ."
+msgstr "Choose a JPG, PNG or WebP file up to 5 MB."
+
+msgid "Сохраняем…"
+msgstr "Saving…"
+
+msgid "Изменения сохранены"
+msgstr "Changes saved"
+
+msgid ""
+"Не удалось подтвердить сохранение. Проверьте подключение и вход в аккаунт."
+msgstr ""
+"Couldn’t confirm the save. Check your connection and make sure you’re signed"
+" in."
+
+msgid "Регистрация..."
+msgstr "Creating account…"
+
+msgid "Вход..."
+msgstr "Signing in…"
+
+msgid "Произошла ошибка. Попробуйте еще раз."
+msgstr "Something went wrong. Please try again."

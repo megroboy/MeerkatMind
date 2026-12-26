@@ -1,50 +1,124 @@
 # MeerkatMind
 
-В VS Code можно открыть `MeerkatMind.code-workspace`. Настройки Django находятся в `meerkatmind`, календарь в `meerkat_calendar`, главная страница и профиль в `meerkat_site`. Для запуска через WSGI или ASGI используйте `meerkatmind.wsgi:application` или `meerkatmind.asgi:application`.
+[English](#english) · [Русский](#русский) · [Download ZIP / Скачать ZIP](https://github.com/megroboy/MeerkatMind/archive/refs/heads/main.zip)
 
-В `apps.py` сохранены метки `chronocalendar` и `chronosite`. Они связывают приложения с существующими таблицами, правами доступа и историей миграций.
+## English
 
-## Локальный запуск
+MeerkatMind is a personal planner built with Django and SQLite. Use the calendar to schedule events, flag tasks and check them off. Set deadlines for goals, track your progress, organize notes into groups and keep files alongside your plans. Each account has a 15 GB upload limit. Files use space on the machine running the app.
 
-Проект проверен на Python 3.14 и Django 6.1.4. Из каталога с `manage.py` выполните
+### Run locally
 
-```powershell
-python -m pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
+You need **Python 3.12 or later**. The project has been tested with Python 3.14. SQLite, the interface translations and the frontend assets are ready to use. No separate database server or frontend build is required.
+
+[Download the ZIP](https://github.com/megroboy/MeerkatMind/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `manage.py`. If you prefer Git, use these commands instead.
+
+```sh
+git clone https://github.com/megroboy/MeerkatMind.git
+cd MeerkatMind
 ```
 
-Откройте [календарь](http://127.0.0.1:8000/calendar/). Если вы ещё не вошли, появится форма входа. Для локального запуска `manage.py` автоматически добавляет `--insecure` для раздачи статики, если не указан `--nostatic`.
-
-По умолчанию отладка выключена. Флаг `--insecure` позволяет локальному серверу Django отдавать CSS, JavaScript и изображения при `DEBUG=False`. Используйте его только для локальной разработки. Чтобы включить отладку на время работы, задайте `$env:DJANGO_DEBUG = '1'` в PowerShell до запуска сервера. Допустимые хосты задаются в `DJANGO_ALLOWED_HOSTS` через запятую.
-
-## Секреты и данные
-
-При первом запуске через `manage.py` создаётся случайный ключ в файле `.django-secret-key` рядом с `manage.py`. Сохраняйте его между запусками. При смене ключа потребуется войти заново. Для развёртывания задайте отдельный случайный `DJANGO_SECRET_KEY` длиной от 50 символов через хранилище секретов сервера. Переменная окружения имеет приоритет над файлом. Файлы `.env` автоматически не читаются.
-
-Git игнорирует локальный ключ, базу SQLite, каталог `media/` и файлы окружения. Копия с GitHub запускается с пустой базой после миграций. Создайте аккаунт через форму регистрации. Не публикуйте рабочую папку целиком и не открывайте доступ к `media/` напрямую. Перед развёртыванием выполните `python manage.py check --deploy` с настройками сервера.
-
-## Проверки
-
-Для тестов интерфейса нужен Node.js. Проверено на Node.js 24.
+**Windows · PowerShell**
 
 ```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+**macOS · Linux**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py runserver
+```
+
+1. Open [MeerkatMind](http://127.0.0.1:8000/) and select **Create account**. A new installation starts with an empty database. The phone number is optional.
+2. Choose **English** or **Русский** in the footer. Your browser remembers the choice. The initial language follows your browser preferences and defaults to English if none match.
+3. Keep the terminal open while using the planner. Press **Ctrl+C** to stop it. To start again, run just the last command for your platform.
+
+If port 8000 is busy, append `8010` to the `runserver` command and open [port 8010](http://127.0.0.1:8010/).
+
+### Keep your data
+
+The first management command generates a random key in `.django-secret-key` unless you supply `DJANGO_SECRET_KEY`. Accounts and planner records live in `db.sqlite3`. Uploaded files and avatars live in `media/`. Git ignores all three. Stop the server before making a private backup. Keep the key private and preserve it across restarts.
+
+When updating an existing installation, back up your data, update the source, then repeat the dependency installation and migration steps. A new download does not include your previous local data.
+
+The instructions above are for local use. For deployment, configure a separate `DJANGO_SECRET_KEY` of at least 50 random characters, set `DJANGO_ALLOWED_HOSTS` to a comma-separated list of hosts, keep `DJANGO_DEBUG` off and run `manage.py check --deploy` with the production settings. Keep user uploads behind the app’s access checks.
+
+## Русский
+
+MeerkatMind — личный планировщик на Django и SQLite. В календаре можно назначать встречи, отмечать важные задачи флажком и вычёркивать выполненные. Для целей доступны сроки и шкала прогресса. Заметки можно объединять в группы, а документы и фотографии хранить в разделе «Файлы». На один аккаунт отводится до 15 ГБ на диске компьютера, где запущен сайт.
+
+### Локальный запуск
+
+Понадобится **Python 3.12 или новее**. Проект проверен на Python 3.14. Устанавливать отдельный сервер базы данных, собирать интерфейс и компилировать переводы для первого запуска не нужно.
+
+[Скачайте ZIP](https://github.com/megroboy/MeerkatMind/archive/refs/heads/main.zip), распакуйте архив и откройте терминал в папке с файлом `manage.py`. Если пользуетесь Git, вместо скачивания архива выполните две команды.
+
+```sh
+git clone https://github.com/megroboy/MeerkatMind.git
+cd MeerkatMind
+```
+
+**Windows · PowerShell**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+**macOS · Linux**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py runserver
+```
+
+1. Откройте [MeerkatMind](http://127.0.0.1:8000/) и нажмите **«Создать аккаунт»**. При первом запуске база пустая. Телефон указывать необязательно.
+2. Внизу страницы выберите **Русский** или **English**. Браузер запомнит выбор. При первом посещении сайт учитывает языки браузера. Если ни один не подходит, открывается английская версия.
+3. Оставьте терминал открытым на время работы. Для остановки нажмите **Ctrl+C**. При следующем запуске достаточно повторить последнюю команду для вашей системы.
+
+Если порт 8000 занят, добавьте `8010` после `runserver` и откройте [сайт на порту 8010](http://127.0.0.1:8010/).
+
+### Как сохранить свои данные
+
+При первом запуске `manage.py` создаёт случайный ключ в `.django-secret-key`, если не задана переменная `DJANGO_SECRET_KEY`. Аккаунты и записи планировщика хранятся в `db.sqlite3`, загруженные файлы и аватары — в `media/`. Git игнорирует все три пути. Перед резервным копированием остановите сервер. Храните копию и ключ в закрытом месте.
+
+Перед обновлением сделайте резервную копию, обновите исходный код, повторите установку зависимостей и выполните миграции. Скачанный архив не содержит данные вашей предыдущей установки.
+
+Команды выше предназначены для локального запуска. Для публикации сайта задайте отдельный случайный `DJANGO_SECRET_KEY` длиной от 50 символов, перечислите хосты в `DJANGO_ALLOWED_HOSTS` через запятую, оставьте `DJANGO_DEBUG` выключенным и выполните `manage.py check --deploy` с настройками сервера. Доступ к загрузкам должен проходить через проверку прав в приложении.
+
+## Development · Разработка
+
+Run checks with the Python interpreter from your virtual environment. Node.js 24 is only needed for the JavaScript tests.
+
+Для проверок используйте Python из виртуального окружения. Node.js 24 нужен только для тестов JavaScript.
+
+```sh
 python manage.py check
 python manage.py test
 node --test --test-isolation=none meerkat_calendar/calendar.test.cjs
 ```
 
-Тесты Django используют отдельную базу данных и временный каталог для загрузок. Тесты JavaScript проверяют выбор даты, смену месяца, переключение вида, подпись к серии активности и сохранение прогресса цели.
+| Path / Путь | Purpose / Назначение |
+| --- | --- |
+| `meerkatmind/` | Django settings and routing / Настройки и маршруты Django |
+| `meerkat_calendar/` | Calendar, tasks, goals, notes and files / Календарь, задачи, цели, заметки и файлы |
+| `meerkat_site/` | Landing page, accounts and profiles / Главная страница, аккаунты и профили |
+| `locale/en/LC_MESSAGES/` | English translations / Английские переводы |
 
-## Оформление
+After editing `django.po` or `djangojs.po`, run `python manage.py compilemessages -l en` with GNU gettext installed and restart the server.
 
-Общие стили находятся в `static/ui.css`. Календарь и главная страница подключают собственные стили поверх общих. Иконки и шрифт загружаются локально. Для Manrope использованы наборы Cyrillic и Latin из [Fontsource](https://fontsource.org/fonts/manrope) с [лицензией OFL](static/fonts/LICENSE).
+После правки `django.po` или `djangojs.po` выполните `python manage.py compilemessages -l en` с установленным GNU gettext и перезапустите сервер.
 
-Иллюстрация для карточки серии и главной страницы сохранена в [static/images/meerkat-hills.png](static/images/meerkat-hills.png). Логотип и иконки сделаны в SVG.
+## Credits · Сторонние компоненты
 
-<details>
-<summary>Запрос для встроенного ImageGen</summary>
-
-An original premium editorial landscape illustration for a modern green productivity app. Horizontal wide 2:1 full bleed illustration, without text. Precise art direction: in the rightmost third a single adorable small golden tan meerkat standing upright, visible from waist up with little folded paws, dark chocolate patches around warm bright eyes, tiny rounded ears, cream muzzle and chest, tiny smile tilting its head slightly toward the left, wearing a small saturated leafy green triangular scout neckerchief tied to the side. The meerkat head is centered at x=77% y=36%, the animal fills about 83% of the image height and 28% of the image width. Rich layered green grass and broad graphic botanical leaves with little white daisies at bottom right partially hide its lower body. Behind it distant soft curved rolling sage green hills, stylized slender rounded cypress trees, a few distant birds as simple strokes, a pale warm yellow sun, ivory cloud wisps. Important: entire LEFT 52 PERCENT and upper left are open very pale mint sky #e3f4e3, blank negative space for text to be added later. No objects at all on left except a low strip of distant green hills along bottom 10%. Scene lighting morning, luminous crisp, optimistic, calm. Refined hand-drawn modern vector-like gouache poster illustration with subtle fine printed grain, expressive simple shapes, beautiful sophisticated colors, clear readable silhouette, spot shading, no thick outlines. Similar to high-end mindfulness app illustration. No borders, no graphics overlays, no lettering, no typography, no UI elements, no watermarks, no frame.
-
-</details>
+[Manrope](static/fonts/LICENSE) · [libphonenumber-js](meerkat_site/static/meerkat_site/vendor/libphonenumber-LICENSE.txt) · [flag-icons](meerkat_site/static/meerkat_site/vendor/flags/LICENSE.txt) · [country-flag-icons](meerkat_site/static/meerkat_site/vendor/flags/LICENSE-AC-TA.txt)

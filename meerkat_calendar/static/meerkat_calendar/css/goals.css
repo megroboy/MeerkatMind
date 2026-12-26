@@ -50,7 +50,7 @@
 [data-priority=low] .goal-priority .icon { color: var(--green); }
 [data-priority=high] .goal-priority .icon { color: #d55244; }
 .overdue .goal-date, #goalDeadlines .overdue time { color: #b03e31; }
-.overdue .goal-date::after { content: '· Срок прошёл'; }
+.overdue .goal-date::after { content: '· ' attr(data-overdue); }
 .goal-tools { margin-left: auto; gap: 4px; }
 .goal-description { margin-top: 14px; white-space: pre-wrap; }
 .goal-description:empty { display: none; }

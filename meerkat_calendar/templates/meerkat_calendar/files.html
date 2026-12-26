@@ -1,15 +1,16 @@
 {% extends 'meerkat_calendar/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Мои файлы · MeerkatMind{% endblock %}
+{% block title %}{% translate 'Мои файлы · MeerkatMind' %}{% endblock %}
 
 {% block content %}
 <div class="page-heading">
     <div>
-        <h1>Мои файлы</h1>
-        <p>Документы, фотографии и другие материалы</p>
+        <h1>{% translate 'Мои файлы' %}</h1>
+        <p>{% translate 'Документы, фотографии и другие материалы' %}</p>
     </div>
-    <button class="cta-button" onclick="openUploadModal()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#upload"/></svg> Загрузить файл</button>
+    <button class="cta-button" onclick="openUploadModal()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#upload"/></svg> {% translate 'Загрузить файл' %}</button>
 </div>
 
 {% include 'meerkat_calendar/file_list.html' %}

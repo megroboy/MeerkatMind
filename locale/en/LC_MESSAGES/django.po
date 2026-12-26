@@ -1,0 +1,998 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MeerkatMind\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Разделы"
+msgstr "Navigation"
+
+msgid "Календарь"
+msgstr "Calendar"
+
+msgid "Цели"
+msgstr "Goals"
+
+msgid "Заметки"
+msgstr "Notes"
+
+msgid "Файлы"
+msgstr "Files"
+
+msgid "Меню профиля"
+msgstr "Profile menu"
+
+msgid "Мой профиль"
+msgstr "My profile"
+
+msgid "Выйти"
+msgstr "Sign out"
+
+msgid "Закрыть"
+msgstr "Close"
+
+msgid "Это действие нельзя отменить."
+msgstr "This action cannot be undone."
+
+msgid "Отмена"
+msgstr "Cancel"
+
+msgid "Удалить"
+msgstr "Delete"
+
+msgid "Выбрать дату"
+msgstr "Choose a date"
+
+msgid "Предыдущая неделя"
+msgstr "Previous week"
+
+msgid "Следующая неделя"
+msgstr "Next week"
+
+msgid "Добавить событие"
+msgstr "Add event"
+
+msgid "Новое событие"
+msgstr "New event"
+
+msgid "Название события"
+msgstr "Event title"
+
+msgid "Что запланировано?"
+msgstr "What’s planned?"
+
+msgid "Весь день"
+msgstr "All day"
+
+msgid "Время начала"
+msgstr "Start time"
+
+msgid "Описание"
+msgstr "Description"
+
+msgid "Место, ссылка или подробности"
+msgstr "Location, link or details"
+
+msgid "Цвет"
+msgstr "Color"
+
+msgid "Цвет события"
+msgstr "Event color"
+
+msgid "Редактировать событие"
+msgstr "Edit event"
+
+msgid "Удалить событие?"
+msgstr "Delete event?"
+
+msgid "Удалить событие"
+msgstr "Delete event"
+
+msgid "Список файлов"
+msgstr "File list"
+
+msgid "Все файлы"
+msgstr "All files"
+
+msgid "Поиск файлов"
+msgstr "Search files"
+
+msgid "Очистить поиск"
+msgstr "Clear search"
+
+msgid "Сортировка файлов"
+msgstr "Sort files"
+
+msgid "Сначала новые"
+msgstr "Newest first"
+
+msgid "По названию"
+msgstr "Name"
+
+msgid "По размеру"
+msgstr "Size"
+
+msgid "Название"
+msgstr "Name"
+
+msgid "Размер"
+msgstr "Size"
+
+msgid "Загружен"
+msgstr "Uploaded"
+
+msgid "Скачать"
+msgstr "Download"
+
+msgid "Удалить файл?"
+msgstr "Delete file?"
+
+msgid "Удалить файл"
+msgstr "Delete file"
+
+msgid "Файлов не найдено"
+msgstr "No files found"
+
+msgid "Сбросить фильтры"
+msgstr "Reset filters"
+
+msgid "Файлов пока нет"
+msgstr "No files yet"
+
+msgid "Перетащите файл сюда или выберите его на устройстве."
+msgstr "Drop a file here or choose one from your device."
+
+msgid "Выбрать файл"
+msgstr "Choose file"
+
+msgid "Хранилище"
+msgstr "Storage"
+
+msgid "из"
+msgstr "of"
+
+msgid "Занято места"
+msgstr "Storage used"
+
+msgid "Фильтр по типу"
+msgstr "Filter by type"
+
+msgid "Мои файлы · MeerkatMind"
+msgstr "My files · MeerkatMind"
+
+msgid "Мои файлы"
+msgstr "My files"
+
+msgid "Документы, фотографии и другие материалы"
+msgstr "Documents, photos and other files"
+
+msgid "Загрузить файл"
+msgstr "Upload file"
+
+msgid "Изменить цель"
+msgstr "Edit goal"
+
+msgid "Изменить"
+msgstr "Edit"
+
+msgid "Удалить цель?"
+msgstr "Delete goal?"
+
+msgid "Удалить цель"
+msgstr "Delete goal"
+
+msgid "Прогресс цели"
+msgstr "Goal progress"
+
+msgid "Завершить цель"
+msgstr "Complete goal"
+
+msgid "Целей пока нет"
+msgstr "No goals yet"
+
+msgid "Выберите первую цель и укажите, к какому дню хотите её достичь."
+msgstr "Choose your first goal and set a target date."
+
+msgid "Добавить цель"
+msgstr "Add goal"
+
+msgid "Календарь · MeerkatMind"
+msgstr "Calendar · MeerkatMind"
+
+msgid "Предыдущий месяц"
+msgstr "Previous month"
+
+msgid "Сегодня"
+msgstr "Today"
+
+msgid "Следующий месяц"
+msgstr "Next month"
+
+msgid "Вид календаря"
+msgstr "Calendar view"
+
+msgid "Месяц"
+msgstr "Month"
+
+msgid "Список"
+msgstr "List"
+
+msgid "Пн"
+msgstr "Mon"
+
+msgid "Вт"
+msgstr "Tue"
+
+msgid "Ср"
+msgstr "Wed"
+
+msgid "Чт"
+msgstr "Thu"
+
+msgid "Пт"
+msgstr "Fri"
+
+msgid "Сб"
+msgstr "Sat"
+
+msgid "Вс"
+msgstr "Sun"
+
+msgid "Не удалось загрузить события."
+msgstr "Couldn’t load events."
+
+msgid "Повторить"
+msgstr "Retry"
+
+msgid "Моя серия"
+msgstr "My streak"
+
+msgid "Рекорд"
+msgstr "Best"
+
+msgid "Активности"
+msgstr "Activities"
+
+msgid "Новая задача"
+msgstr "New task"
+
+msgid "Задача"
+msgstr "Task"
+
+msgid "Что нужно сделать?"
+msgstr "What needs to be done?"
+
+msgid "Приоритет"
+msgstr "Priority"
+
+msgid "Низкий"
+msgstr "Low"
+
+msgid "Средний"
+msgstr "Medium"
+
+msgid "Высокий"
+msgstr "High"
+
+msgid "Добавить"
+msgstr "Add"
+
+msgid "Все"
+msgstr "All"
+
+msgid "Важные"
+msgstr "Important"
+
+msgid "Переименовать группу"
+msgstr "Rename group"
+
+msgid "Удалить группу?"
+msgstr "Delete group?"
+
+msgid "Заметки останутся в разделе «Все». Отметки «Важные» сохранятся."
+msgstr "Your notes will stay in All. Important notes will keep their stars."
+
+msgid "Удалить группу"
+msgstr "Delete group"
+
+msgid "Новая группа"
+msgstr "New group"
+
+msgid "Поиск заметок"
+msgstr "Search notes"
+
+msgid "Найти"
+msgstr "Search"
+
+msgid "Список заметок"
+msgstr "Note list"
+
+msgid "Записи"
+msgstr "Notes"
+
+msgid "Сортировка заметок"
+msgstr "Sort notes"
+
+msgid "Сначала старые"
+msgstr "Oldest first"
+
+msgid "Важная"
+msgstr "Important"
+
+msgid "Пока без текста"
+msgstr "No text yet"
+
+msgid "Без группы"
+msgstr "Ungrouped"
+
+msgid "К списку"
+msgstr "Back to list"
+
+msgid "Изменить важность"
+msgstr "Toggle importance"
+
+msgid "Редактировать"
+msgstr "Edit"
+
+msgid "Удалить заметку?"
+msgstr "Delete note?"
+
+msgid "Удалить заметку"
+msgstr "Delete note"
+
+msgid "Начните писать…"
+msgstr "Start writing…"
+
+msgid "Заметок не найдено"
+msgstr "No notes found"
+
+msgid "Попробуйте другой запрос или очистите поиск."
+msgstr "Try another search or clear the search box."
+
+msgid "Важных заметок пока нет"
+msgstr "No important notes yet"
+
+msgid "Нажмите на звёздочку у заметки, чтобы она появилась здесь."
+msgstr "Star a note to see it here."
+
+msgid "В этой группе пока нет заметок"
+msgstr "No notes in this group yet"
+
+msgid "Здесь будут ваши заметки"
+msgstr "Your notes will appear here"
+
+msgid "Создайте заметку или перенесите сюда существующую."
+msgstr "Create a note or move one here."
+
+msgid "Запишите первую идею, чтобы не забыть её."
+msgstr "Write down your first idea."
+
+msgid "Добавить заметку"
+msgstr "Add note"
+
+msgid "Мои заметки · MeerkatMind"
+msgstr "My notes · MeerkatMind"
+
+msgid "Мои заметки"
+msgstr "My notes"
+
+msgid "Быстрый доступ к записям и идеям"
+msgstr "Quick access to your notes and ideas"
+
+msgid "Новая заметка"
+msgstr "New note"
+
+msgid "Название группы"
+msgstr "Group name"
+
+msgid "Например, Путешествия"
+msgstr "For example, Travel"
+
+msgid "Создать группу"
+msgstr "Create group"
+
+msgid "Заголовок"
+msgstr "Title"
+
+msgid "Название заметки"
+msgstr "Note title"
+
+msgid "Создать"
+msgstr "Create"
+
+msgid "Редактирование заметки"
+msgstr "Edit note"
+
+msgid "Группа"
+msgstr "Group"
+
+msgid "Важная заметка"
+msgstr "Important note"
+
+msgid "Текст заметки"
+msgstr "Note text"
+
+msgid "Сохранить"
+msgstr "Save"
+
+msgid "Последние файлы"
+msgstr "Recent files"
+
+msgid "Мои цели · MeerkatMind"
+msgstr "My goals · MeerkatMind"
+
+msgid "Мои цели"
+msgstr "My goals"
+
+msgid "Всего"
+msgstr "Total"
+
+msgid "· В процессе"
+msgstr "· In progress"
+
+msgid "· Завершено"
+msgstr "· Completed"
+
+msgid "Статус цели"
+msgstr "Goal status"
+
+msgid "В процессе"
+msgstr "In progress"
+
+msgid "Не начаты"
+msgstr "Not started"
+
+msgid "Завершены"
+msgstr "Completed"
+
+msgid "Сортировка целей"
+msgstr "Sort goals"
+
+msgid "По сроку"
+msgstr "Due date"
+
+msgid "По приоритету"
+msgstr "Priority"
+
+msgid "В этом разделе пока нет целей"
+msgstr "No goals in this section yet"
+
+msgid "Показать все"
+msgstr "Show all"
+
+msgid "Новая цель"
+msgstr "New goal"
+
+msgid "Например, пробежать 10 км"
+msgstr "For example, run 10 km"
+
+msgid "Необязательно"
+msgstr "Optional"
+
+msgid "Какие шаги помогут достичь цели?"
+msgstr "What steps will help you reach this goal?"
+
+msgid "Срок выполнения"
+msgstr "Due date"
+
+msgid "+7 дней"
+msgstr "+7 days"
+
+msgid "+30 дней"
+msgstr "+30 days"
+
+msgid "Прогресс"
+msgstr "Progress"
+
+msgid "Ползунок прогресса"
+msgstr "Progress slider"
+
+msgid "Прогресс в процентах"
+msgstr "Progress percentage"
+
+msgid "Создать цель"
+msgstr "Create goal"
+
+msgid "Средний прогресс"
+msgstr "Average progress"
+
+msgid "Ближайшие сроки"
+msgstr "Upcoming deadlines"
+
+msgid "Мои задачи"
+msgstr "My tasks"
+
+msgid "Добавить задачу"
+msgstr "Add task"
+
+msgid "Создано"
+msgstr "Created"
+
+msgid "Удалить задачу?"
+msgstr "Delete task?"
+
+msgid "Удалить задачу"
+msgstr "Delete task"
+
+msgid "Добавить первую задачу"
+msgstr "Add your first task"
+
+msgid "Показать ещё"
+msgstr "Show more"
+
+msgid "Свернуть"
+msgstr "Show less"
+
+msgid "Выберите файл"
+msgstr "Choose a file"
+
+msgid "Выберите файл или перетащите сюда"
+msgstr "Choose a file or drop it here"
+
+msgid "Ход загрузки"
+msgstr "Upload progress"
+
+msgid "Описание (необязательно)"
+msgstr "Description (optional)"
+
+msgid "Описание файла..."
+msgstr "File description..."
+
+msgid "Загрузить"
+msgstr "Upload"
+
+msgid "MeerkatMind · Календарь, задачи и цели"
+msgstr "MeerkatMind · Calendar, tasks and goals"
+
+msgid "О проекте"
+msgstr "About the project"
+
+msgid "Возможности"
+msgstr "Features"
+
+msgid "О нас"
+msgstr "About us"
+
+msgid "Контакты"
+msgstr "Contact"
+
+msgid "Мой календарь"
+msgstr "My calendar"
+
+msgid "Войти"
+msgstr "Sign in"
+
+msgid "Ваше время"
+msgstr "Your time"
+
+msgid "под контролем"
+msgstr "under control"
+
+msgid ""
+"Планируйте встречи, записывайте идеи и следите за целями в одном календаре."
+msgstr "Plan meetings, capture ideas and track your goals in one calendar."
+
+msgid "Открыть календарь"
+msgstr "Open calendar"
+
+msgid "Создать аккаунт"
+msgstr "Create account"
+
+msgid "Возможности MeerkatMind"
+msgstr "MeerkatMind features"
+
+msgid "События и задачи"
+msgstr "Events and tasks"
+
+msgid ""
+"Выберите день для встречи. Отметьте важные задачи флажком и вычеркните "
+"выполненные."
+msgstr ""
+"Pick a date for a meeting. Flag important tasks and cross off completed "
+"ones."
+
+msgid "Цели и прогресс"
+msgstr "Goals and progress"
+
+msgid ""
+"Задайте срок и двигайте ползунок по мере выполнения. Сурикат подскажет, "
+"сколько дней подряд вы ведёте календарь."
+msgstr ""
+"Set a deadline and move the slider as you progress. Your meerkat tracks how "
+"many days in a row you use your calendar."
+
+msgid "Заметки и файлы"
+msgstr "Notes and files"
+
+msgid ""
+"Сохраняйте документы и идеи. Находите записи по слову, категории или отметке"
+" «Важное»."
+msgstr "Save documents and ideas. Find notes by keyword, group or star."
+
+msgid ""
+"Мы создали MeerkatMind для себя, когда устали искать планы в разных местах. "
+"Теперь наш календарь открыт для всех. Если вам чего-то не хватает, напишите "
+"нам."
+msgstr ""
+"We built MeerkatMind because we were tired of looking in different places "
+"for our plans. Now everyone can use our calendar. If you’re missing a "
+"feature, let us know."
+
+msgid "Дмитрий Поляков"
+msgstr "Dmitry Polyakov"
+
+msgid "Ринат Мустафин"
+msgstr "Rinat Mustafin"
+
+msgid "Войти в аккаунт"
+msgstr "Sign in to your account"
+
+msgid "Пароль"
+msgstr "Password"
+
+msgid "Нет аккаунта?"
+msgstr "New here?"
+
+msgid "Имя"
+msgstr "First name"
+
+msgid "Фамилия"
+msgstr "Last name"
+
+msgid "Телефон (необязательно)"
+msgstr "Phone (optional)"
+
+msgid "Подтвердите пароль"
+msgstr "Confirm password"
+
+msgid "Уже есть аккаунт?"
+msgstr "Already have an account?"
+
+msgid "Минимум 8 символов"
+msgstr "At least 8 characters"
+
+msgid "Мой профиль · MeerkatMind"
+msgstr "My profile · MeerkatMind"
+
+msgid "К календарю"
+msgstr "Back to calendar"
+
+msgid "Фото профиля"
+msgstr "Profile photo"
+
+msgid "Заменить фото"
+msgstr "Change photo"
+
+msgid "Загрузить фото"
+msgstr "Upload photo"
+
+msgid "JPG, PNG или WebP до 5 МБ"
+msgstr "JPG, PNG or WebP up to 5 MB"
+
+msgid "Удалить фото"
+msgstr "Remove photo"
+
+msgid "Изменить пароль"
+msgstr "Change password"
+
+msgid "Удалить аккаунт"
+msgstr "Delete account"
+
+msgid "Личные данные"
+msgstr "Personal details"
+
+msgid "Эта почта используется для входа."
+msgstr "Use this email address to sign in."
+
+msgid "Подтверждение изменений"
+msgstr "Confirm changes"
+
+msgid "Введите текущий пароль, чтобы сохранить данные."
+msgstr "Enter your current password to save your changes."
+
+msgid "Сохранить изменения"
+msgstr "Save changes"
+
+msgid "Текущий пароль"
+msgstr "Current password"
+
+msgid "Новый пароль"
+msgstr "New password"
+
+msgid "Повторите новый пароль"
+msgstr "Confirm new password"
+
+msgid "Удалить аккаунт?"
+msgstr "Delete account?"
+
+msgid ""
+"Профиль, события, задачи, цели, заметки и загруженные файлы будут удалены "
+"навсегда. Восстановить их не получится."
+msgstr ""
+"Your profile, events, tasks, goals, notes and uploaded files will be "
+"permanently deleted. You won’t be able to recover them."
+
+msgid "Подтверждаю удаление аккаунта и всех моих данных"
+msgstr "I confirm that I want to delete my account and all my data"
+
+msgid "Удалить навсегда"
+msgstr "Delete permanently"
+
+msgid "Выберите корректное изображение JPG, PNG или WebP."
+msgstr "Choose a valid JPG, PNG or WebP image."
+
+msgid "Разрешение фото превышает 25 мегапикселей."
+msgstr "The photo exceeds 25 megapixels."
+
+msgid "Выберите фото размером до 5 МБ."
+msgstr "Choose a photo up to 5 MB."
+
+msgid "Неверный пароль. Попробуйте ещё раз."
+msgstr "Incorrect password. Please try again."
+
+msgid "Телефон"
+msgstr "Phone"
+
+msgid "Электронная почта"
+msgstr "Email address"
+
+msgid "Номера этой страны недоступны."
+msgstr "Phone numbers from this country are unavailable."
+
+msgid "Проверьте код страны и номер телефона."
+msgstr "Check the country code and phone number."
+
+msgid "Эта почта уже используется."
+msgstr "This email address is already in use."
+
+msgid "Вы успешно вышли из системы"
+msgstr "You’ve signed out"
+
+msgid "Вход выполнен успешно! Добро пожаловать обратно!"
+msgstr "Signed in! Welcome back!"
+
+msgid "Регистрация прошла успешно! Добро пожаловать в MeerkatMind!"
+msgstr "Account created! Welcome to MeerkatMind!"
+
+msgid "Изменения сохранены"
+msgstr "Changes saved"
+
+msgid "Не удалось сохранить данные. Проверьте адрес почты."
+msgstr "Couldn’t save your details. Check your email address."
+
+msgid "Аккаунт удалён."
+msgstr "Account deleted."
+
+msgid "Неверный текущий пароль."
+msgstr "Incorrect current password."
+
+msgid "Подтвердите удаление аккаунта."
+msgstr "Confirm account deletion."
+
+msgid "Пароль изменён!"
+msgstr "Password changed!"
+
+msgid "Новый пароль должен отличаться от текущего."
+msgstr "Your new password must be different from your current password."
+
+msgid "Задача удалена!"
+msgstr "Task deleted!"
+
+msgid "Некорректный статус задачи."
+msgstr "Invalid task status."
+
+msgid "Приоритет задачи обновлен!"
+msgstr "Task priority updated!"
+
+msgid "Задача добавлена!"
+msgstr "Task added!"
+
+msgid "Событие добавлено"
+msgstr "Event added"
+
+msgid "Файл не найден."
+msgstr "File not found."
+
+msgid "Выберите файл для загрузки."
+msgstr "Choose a file to upload."
+
+msgid "убрана из важных"
+msgstr "removed from Important"
+
+msgid "добавлена в важные"
+msgstr "marked as important"
+
+msgid "Заметка удалена!"
+msgstr "Note deleted!"
+
+msgid "Заметка обновлена!"
+msgstr "Note updated!"
+
+msgid "Заметка создана!"
+msgstr "Note created!"
+
+msgid "Группа недоступна. Выберите другую группу."
+msgstr "This group is unavailable. Choose another."
+
+msgid "Группа удалена. Заметки сохранены."
+msgstr "Group deleted. Your notes have been kept."
+
+msgid "Группа создана"
+msgstr "Group created"
+
+msgid "Группа переименована"
+msgstr "Group renamed"
+
+msgid "У вас уже есть группа с таким названием."
+msgstr "You already have a group with this name."
+
+msgid "Это название зарезервировано. Выберите другое."
+msgstr "This name is reserved. Choose another."
+
+msgid "Введите название группы от 1 до 32 символов."
+msgstr "Enter a group name between 1 and 32 characters."
+
+msgid "Укажите прогресс от 0 до 100%."
+msgstr "Enter progress from 0 to 100%."
+
+msgid "Цель обновлена!"
+msgstr "Goal updated!"
+
+msgid "Заполните обязательные поля"
+msgstr "Fill in the required fields"
+
+msgid "Цель создана!"
+msgstr "Goal created!"
+
+msgid "Выберите сегодняшний день или более позднюю дату."
+msgstr "Choose today or a later date."
+
+msgid "Приятно видеть тебя снова"
+msgstr "Great to see you again"
+
+msgid "Рады тебя видеть"
+msgstr "Good to see you"
+
+msgid "С возвращением"
+msgstr "Welcome back"
+
+msgid "Добро пожаловать"
+msgstr "Welcome"
+
+msgid "Здравствуй"
+msgstr "Hello"
+
+msgid "Привет"
+msgstr "Hi"
+
+msgid "Цель \"%(value)s\" удалена!"
+msgstr "Goal “%(value)s” deleted!"
+
+msgid "Введите заголовок от 1 до %(value)s символов."
+msgstr "Enter a title between 1 and %(value)s characters."
+
+msgid "Заметка %(value)s!"
+msgstr "Note %(value)s!"
+
+msgid "Файл «%(value)s» загружен!"
+msgstr "File “%(value)s” uploaded!"
+
+msgid "Файл \"%(value)s\" удален!"
+msgstr "File “%(value)s” deleted!"
+
+msgid "Событие \"%(value)s\" удалено!"
+msgstr "Event “%(value)s” deleted!"
+
+msgid "Вход в систему"
+msgstr "Sign in"
+
+msgid "Создание события"
+msgstr "Event created"
+
+msgid "Создание задачи"
+msgstr "Task created"
+
+msgid "Создание заметки"
+msgstr "Note created"
+
+msgid "Обновление цели"
+msgstr "Goal updated"
+
+msgid "Создание цели"
+msgstr "Goal created"
+
+msgid "Загрузка файла"
+msgstr "File upload"
+
+msgid "Прогресс должен быть от 0 до 100%."
+msgstr "Progress must be between 0 and 100%."
+
+msgid "Прогресс (%)"
+msgstr "Progress (%)"
+
+msgid "Статус"
+msgstr "Status"
+
+msgid "Название цели"
+msgstr "Goal title"
+
+msgid "Не начато"
+msgstr "Not started"
+
+msgid "Завершено"
+msgstr "Completed"
+
+msgid "Время"
+msgstr "Time"
+
+msgid "Дата"
+msgstr "Date"
+
+msgid "Желтый"
+msgstr "Yellow"
+
+msgid "Зеленый"
+msgstr "Green"
+
+msgid "Красный"
+msgstr "Red"
+
+msgid "Синий"
+msgstr "Blue"
+
+msgid "🔴 Высокий"
+msgstr "🔴 High"
+
+msgid "🟡 Средний"
+msgstr "🟡 Medium"
+
+msgid "🟢 Низкий"
+msgstr "🟢 Low"
+
+msgid ""
+"Недостаточно места в хранилище. Удалите ненужные файлы и повторите загрузку."
+msgstr "Not enough storage. Delete some files and try again."
+
+msgid "Другие"
+msgstr "Other"
+
+msgid "Код"
+msgstr "Code"
+
+msgid "Презентации"
+msgstr "Presentations"
+
+msgid "Таблицы"
+msgstr "Spreadsheets"
+
+msgid "Документы"
+msgstr "Documents"
+
+msgid "Программы"
+msgstr "Applications"
+
+msgid "Архивы"
+msgstr "Archives"
+
+msgid "Музыка"
+msgstr "Music"
+
+msgid "Видео"
+msgstr "Videos"
+
+msgid "Изображения"
+msgstr "Images"
+
+msgid "Язык"
+msgstr "Language"
+
+msgid "Выберите язык"
+msgstr "Choose language"
+
+msgid "MeerkatMind. Все права защищены."
+msgstr "MeerkatMind. All rights reserved."
+
+msgid "Срок прошёл"
+msgstr "Overdue"

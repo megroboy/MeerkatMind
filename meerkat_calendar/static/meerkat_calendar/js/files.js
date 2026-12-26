@@ -36,7 +36,7 @@ function setupFiles() {
 
     function sort() {
         fileFilters.order = order.value;
-        const collator = new Intl.Collator('ru', {numeric: true, sensitivity: 'base'});
+        const collator = new Intl.Collator(document.documentElement.lang, {numeric: true, sensitivity: 'base'});
         rows.sort((a, b) => {
             if (order.value === 'name') return collator.compare(a.name, b.name);
             if (order.value === 'size') return b.element.dataset.size - a.element.dataset.size;
@@ -111,10 +111,10 @@ function updateUpload() {
     const selected = uploadInput.files[0];
     const {available, free} = uploadStorage().dataset;
     const tooLarge = selected && selected.size > Number(available);
-    document.getElementById('uploadName').textContent = selected?.name || 'Выберите файл или перетащите сюда';
-    document.getElementById('uploadSpace').textContent = 'Свободно ' + free;
+    document.getElementById('uploadName').textContent = selected?.name || gettext('Выберите файл или перетащите сюда');
+    document.getElementById('uploadSpace').textContent = gettext('Свободно ') + free;
     uploadButton.disabled = !!tooLarge;
-    showUploadError(tooLarge ? 'Этот файл не поместится. Выберите файл поменьше или освободите место.' : '');
+    showUploadError(tooLarge ? gettext('Этот файл не поместится. Выберите файл поменьше или освободите место.') : '');
 }
 
 uploadInput.onchange = updateUpload;
@@ -133,7 +133,7 @@ function sendUpload(url, body) {
         xhr.upload.onprogress = event => {
             if (!event.lengthComputable) return;
             uploadProgress.value = Math.floor(event.loaded * 100 / event.total);
-            uploadButton.textContent = uploadProgress.value === 100 ? 'Сохранение…' : uploadProgress.value + '%';
+            uploadButton.textContent = uploadProgress.value === 100 ? gettext('Сохранение…') : uploadProgress.value + '%';
         };
         xhr.onload = () => resolve(new Response(xhr.responseText, {status: xhr.status}));
         xhr.onerror = reject;
@@ -143,7 +143,7 @@ function sendUpload(url, body) {
             uploadModal.querySelector('.upload-zone').inert = false;
             document.getElementById('fileDescription').readOnly = false;
             uploadProgress.hidden = true;
-            uploadButton.textContent = 'Загрузить';
+            uploadButton.textContent = gettext('Загрузить');
         };
         showUploadError('');
         transfer = xhr;
@@ -151,7 +151,7 @@ function sendUpload(url, body) {
         document.getElementById('fileDescription').readOnly = true;
         uploadProgress.value = 0;
         uploadProgress.hidden = false;
-        uploadButton.textContent = 'Загрузка…';
+        uploadButton.textContent = gettext('Загрузка…');
         xhr.send(body);
     });
 }
@@ -174,7 +174,7 @@ dropTarget.addEventListener('drop', event => {
     if (transfer || deleteDialog.open) return;
     if (uploadModal.style.display !== 'block') openUploadModal();
     if (event.dataTransfer.files.length !== 1) {
-        showUploadError('Перетащите один файл за раз.');
+        showUploadError(gettext('Перетащите один файл за раз.'));
         return;
     }
     uploadInput.files = event.dataTransfer.files;

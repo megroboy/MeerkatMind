@@ -2,6 +2,7 @@ import re
 from collections import Counter
 from random import choice
 
+from django.utils.translation import gettext as _
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -47,8 +48,8 @@ def home(request):
     return render(request, 'meerkat_calendar/home.html', {
         'streak': streak_info(request.user),
         'streak_steps': range(STREAK_START),
-        'greeting': choice(('Привет', 'Здравствуй', 'Добро пожаловать', 'С возвращением',
-                            'Рады тебя видеть', 'Приятно видеть тебя снова')),
+        'greeting': choice((_('Привет'), _('Здравствуй'), _('Добро пожаловать'), _('С возвращением'),
+                            _('Рады тебя видеть'), _('Приятно видеть тебя снова'))),
         'event_colors': CalendarEvent.COLOR_CHOICES,
         'event_times': ('09:00', '12:00', '18:00'),
         'recent_files': recent_files,
@@ -92,7 +93,7 @@ def create_goal(request):
             try:
                 goal.full_clean()
                 if goal.target_date < timezone.localdate():
-                    raise ValidationError('Выберите сегодняшний день или более позднюю дату.')
+                    raise ValidationError(_('Выберите сегодняшний день или более позднюю дату.'))
                 goal.save()
             except ValidationError as error:
                 messages.error(request, ' '.join(error.messages))
@@ -100,10 +101,10 @@ def create_goal(request):
             
             update_user_streak(request.user, 'goal_created')
             
-            messages.success(request, 'Цель создана!')
+            messages.success(request, _('Цель создана!'))
             return action_response(request, 'meerkat_calendar:targets', saved_goal=goal.pk)
         else:
-            messages.error(request, 'Заполните обязательные поля')
+            messages.error(request, _('Заполните обязательные поля'))
     
     return action_response(request, 'meerkat_calendar:targets')
 
@@ -123,7 +124,7 @@ def update_goal(request, goal_id):
         except ValidationError as error:
             messages.error(request, ' '.join(error.messages))
             return action_response(request, 'meerkat_calendar:targets')
-        messages.success(request, 'Цель обновлена!')
+        messages.success(request, _('Цель обновлена!'))
         return action_response(request, 'meerkat_calendar:targets', saved_goal=goal.pk)
     
     return action_response(request, 'meerkat_calendar:targets')
@@ -135,7 +136,7 @@ def delete_goal(request, goal_id):
     if request.method == 'POST':
         goal_title = goal.title
         goal.delete()
-        messages.success(request, f'Цель "{goal_title}" удалена!')
+        messages.success(request, _('Цель "%(value)s" удалена!') % {'value': goal_title})
     
     return action_response(request, 'meerkat_calendar:targets')
 
@@ -147,7 +148,7 @@ def update_goal_progress(request, goal_id):
         goal.progress = int(request.POST.get('progress', ''))
         goal.save(update_fields=['progress', 'updated_at'])
     except (ValueError, ValidationError):
-        return JsonResponse({'error': 'Укажите прогресс от 0 до 100%.'}, status=400)
+        return JsonResponse({'error': _('Укажите прогресс от 0 до 100%.')}, status=400)
     return JsonResponse({'progress': goal.progress, 'status': goal.status})
 
 
@@ -201,18 +202,18 @@ def save_note_group(request, group_id=None):
              if group_id is not None else NoteGroup(user=request.user))
     name = ' '.join(request.POST.get('name', '').split())
     if not name or len(name) > 32:
-        messages.error(request, 'Введите название группы от 1 до 32 символов.')
-    elif name.casefold() in {'все', 'важные', 'без группы'}:
-        messages.error(request, 'Это название зарезервировано. Выберите другое.')
+        messages.error(request, _('Введите название группы от 1 до 32 символов.'))
+    elif name.casefold() in {'все', 'важные', 'без группы', 'all', 'important', 'ungrouped'}:
+        messages.error(request, _('Это название зарезервировано. Выберите другое.'))
     else:
         group.name = name
         try:
             with transaction.atomic():
                 group.save()
         except IntegrityError:
-            messages.error(request, 'У вас уже есть группа с таким названием.')
+            messages.error(request, _('У вас уже есть группа с таким названием.'))
         else:
-            messages.success(request, 'Группа переименована' if group_id else 'Группа создана')
+            messages.success(request, _('Группа переименована') if group_id else _('Группа создана'))
             return action_response(request, 'meerkat_calendar:notes', category=str(group.pk))
     return action_response(request, 'meerkat_calendar:notes')
 
@@ -222,7 +223,7 @@ def save_note_group(request, group_id=None):
 def delete_note_group(request, group_id):
     group = get_object_or_404(NoteGroup, pk=group_id, user=request.user)
     group.delete()
-    messages.success(request, 'Группа удалена. Заметки сохранены.')
+    messages.success(request, _('Группа удалена. Заметки сохранены.'))
     return action_response(request, 'meerkat_calendar:notes', category='all')
 
 
@@ -249,19 +250,19 @@ def save_note(request, note):
         if group_id.isascii() and group_id.isdecimal() and len(group_id) <= 18:
             note.group = NoteGroup.objects.filter(user=request.user, pk=group_id).first()
         if not note.group:
-            messages.error(request, 'Группа недоступна. Выберите другую группу.')
+            messages.error(request, _('Группа недоступна. Выберите другую группу.'))
             return action_response(request, 'meerkat_calendar:notes')
     if not note.title or len(note.title) > Note.TITLE_LIMIT:
-        messages.error(request, f'Введите заголовок от 1 до {Note.TITLE_LIMIT} символов.')
+        messages.error(request, _('Введите заголовок от 1 до %(value)s символов.') % {'value': Note.TITLE_LIMIT})
         return action_response(request, 'meerkat_calendar:notes')
     note.save()
     if creating:
         update_user_streak(request.user, 'note_created')
-        messages.success(request, 'Заметка создана!')
+        messages.success(request, _('Заметка создана!'))
         return action_response(request, 'meerkat_calendar:notes', created_note={
             'id': note.pk, 'group': note.group_id, 'important': note.is_important,
         })
-    messages.success(request, 'Заметка обновлена!')
+    messages.success(request, _('Заметка обновлена!'))
     return action_response(request, 'meerkat_calendar:notes')
 
 
@@ -271,7 +272,7 @@ def delete_note(request, note_id):
     
     if request.method == 'POST':
         note.delete()
-        messages.success(request, 'Заметка удалена!')
+        messages.success(request, _('Заметка удалена!'))
     
     return action_response(request, 'meerkat_calendar:notes')
 
@@ -282,8 +283,8 @@ def toggle_note_importance(request, note_id):
     note.is_important = not note.is_important
     note.save()
     
-    action = "добавлена в важные" if note.is_important else "убрана из важных"
-    messages.success(request, f'Заметка {action}!')
+    action = _("добавлена в важные") if note.is_important else _("убрана из важных")
+    messages.success(request, _('Заметка %(value)s!') % {'value': action})
     
     return action_response(request, 'meerkat_calendar:notes')
 
@@ -314,7 +315,7 @@ def files(request):
 def upload_file(request):
     upload = request.FILES.get('file')
     if not upload:
-        messages.error(request, 'Выберите файл для загрузки.')
+        messages.error(request, _('Выберите файл для загрузки.'))
     else:
         try:
             item = UserFile.store_upload(request.user, upload, request.POST.get('description', '').strip())
@@ -322,7 +323,7 @@ def upload_file(request):
             messages.error(request, ' '.join(error.messages))
         else:
             update_user_streak(request.user, 'file_upload')
-            messages.success(request, f'Файл «{item.name}» загружен!')
+            messages.success(request, _('Файл «%(value)s» загружен!') % {'value': item.name})
             return action_response(request, 'meerkat_calendar:files', uploaded=item.pk)
     return action_response(request, 'meerkat_calendar:files', storage=storage_summary(UserFile.used_bytes(request.user)))
 
@@ -333,7 +334,7 @@ def delete_file(request, file_id):
     if request.method == 'POST':
         file_name = user_file.name
         user_file.delete()
-        messages.success(request, f'Файл "{file_name}" удален!')
+        messages.success(request, _('Файл "%(value)s" удален!') % {'value': file_name})
         return action_response(request, 'meerkat_calendar:files')
     
     return action_response(request, 'meerkat_calendar:files')
@@ -344,7 +345,7 @@ def download_file(request, file_id):
     try:
         stream = user_file.file.open('rb')
     except FileNotFoundError:
-        raise Http404('Файл не найден.')
+        raise Http404(_('Файл не найден.'))
     return FileResponse(stream, as_attachment=True, filename=user_file.name, content_type='application/octet-stream')
 
 @login_required
@@ -375,7 +376,7 @@ def save_event(request, event):
     event.save()
     if new:
         update_user_streak(request.user, 'event_created')
-    messages.success(request, 'Событие добавлено' if new else 'Изменения сохранены')
+    messages.success(request, _('Событие добавлено') if new else _('Изменения сохранены'))
     return action_response(request, 'meerkat_calendar:home')
 
 
@@ -407,7 +408,7 @@ def delete_event(request, event_id):
     if request.method == 'POST':
         event_title = event.title
         event.delete()
-        messages.success(request, f'Событие "{event_title}" удалено!')
+        messages.success(request, _('Событие "%(value)s" удалено!') % {'value': event_title})
     
     return action_response(request, 'meerkat_calendar:home')
 
@@ -423,7 +424,7 @@ def create_task(request):
             
             update_user_streak(request.user, 'task_created')
             
-            messages.success(request, 'Задача добавлена!')
+            messages.success(request, _('Задача добавлена!'))
     
     return action_response(request, 'meerkat_calendar:home')
 
@@ -436,7 +437,7 @@ def change_task_priority(request, task_id):
         if new_priority in ['low', 'medium', 'high']:
             task.priority = new_priority
             task.save(update_fields=['priority'])
-            messages.success(request, 'Приоритет задачи обновлен!')
+            messages.success(request, _('Приоритет задачи обновлен!'))
     
     return action_response(request, 'meerkat_calendar:home')
 
@@ -448,7 +449,7 @@ def toggle_task(request, task_id):
     if ajax:
         completed = request.POST.get('completed')
         if completed not in ('true', 'false'):
-            return JsonResponse({'error': 'Некорректный статус задачи.'}, status=400)
+            return JsonResponse({'error': _('Некорректный статус задачи.')}, status=400)
         task.completed = completed == 'true'
     else:
         task.completed = not task.completed
@@ -462,11 +463,11 @@ def toggle_task(request, task_id):
 def delete_task(request, task_id):
     task = get_object_or_404(Task, id=task_id, user=request.user)
     task.delete()
-    messages.success(request, 'Задача удалена!')
+    messages.success(request, _('Задача удалена!'))
     return action_response(request, 'meerkat_calendar:home')
 
 def update_user_streak(user, activity_type):
-    streak, _ = SurikatStreak.objects.get_or_create(user=user)
+    streak, _created = SurikatStreak.objects.get_or_create(user=user)
     streak.update_streak(activity_type)
 
 

@@ -28,7 +28,7 @@ function submitForm(form) {
     const submitBtn = form.querySelector('.submit-btn');
     const originalText = submitBtn.textContent;
     
-    submitBtn.textContent = form.id === 'registrationForm' ? 'Регистрация...' : 'Вход...';
+    submitBtn.textContent = form.id === 'registrationForm' ? gettext('Регистрация...') : gettext('Вход...');
     submitBtn.disabled = true;
 
     fetch(form.action, {
@@ -48,7 +48,7 @@ function submitForm(form) {
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Произошла ошибка. Попробуйте еще раз.');
+        alert(gettext('Произошла ошибка. Попробуйте еще раз.'));
     })
     .finally(() => {
         submitBtn.textContent = originalText;

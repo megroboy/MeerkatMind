@@ -1,53 +1,54 @@
+{% load i18n %}
 {% load static %}
 <div class="notes-controls">
     <div class="filter-buttons">
         <a href="{% querystring category='all' %}"
-           class="filter-btn {% if current_category == 'all' %}active{% endif %}">Все</a>
+           class="filter-btn {% if current_category == 'all' %}active{% endif %}">{% translate 'Все' %}</a>
         <a href="{% querystring category='important' %}"
-           class="filter-btn {% if current_category == 'important' %}active{% endif %}">Важные</a>
+           class="filter-btn {% if current_category == 'important' %}active{% endif %}">{% translate 'Важные' %}</a>
         {% for group in groups %}
         <div class="group-tab{% if active_group == group %} selected{% endif %}">
             <a href="{% querystring category=group.pk %}" data-group="{{ group.pk }}"
                class="filter-btn{% if active_group == group %} active{% endif %}">{{ group.name }}</a>
             {% if active_group == group %}
-            <button type="button" class="btn-icon" title="Переименовать группу" data-name="{{ group.name }}"
+            <button type="button" class="btn-icon" title="{% translate 'Переименовать группу' %}" data-name="{{ group.name }}"
                     data-url="{% url 'meerkat_calendar:rename_note_group' group.pk %}" onclick="openGroupModal(this)">
                 <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#edit"/></svg>
             </button>
             <form method="post" action="{% url 'meerkat_calendar:delete_note_group' group.pk %}"
-                  data-confirm="Удалить группу?" data-title="{{ group.name }}" data-notice="Заметки останутся в разделе «Все». Отметки «Важные» сохранятся.">
+                  data-confirm="{% translate 'Удалить группу?' %}" data-title="{{ group.name }}" data-notice="{% translate 'Заметки останутся в разделе «Все». Отметки «Важные» сохранятся.' %}">
                 {% csrf_token %}
-                <button class="btn-icon" title="Удалить группу"><svg class="icon trash" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg></button>
+                <button class="btn-icon" title="{% translate 'Удалить группу' %}"><svg class="icon trash" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg></button>
             </form>
             {% endif %}
         </div>
         {% endfor %}
         <button type="button" class="new-group" onclick="openGroupModal()">
-            <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> Новая группа
+            <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> {% translate 'Новая группа' %}
         </button>
     </div>
     <form class="search-box" method="get" action="{% url 'meerkat_calendar:notes' %}">
         <input type="hidden" name="category" value="{{ current_category }}">
         {% if current_sort != 'newest' %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
-        <input type="search" name="search" value="{{ search_query }}" placeholder="Поиск заметок" aria-label="Поиск заметок">
-        <button type="button" class="btn-icon clear-search" aria-label="Очистить поиск" title="Очистить поиск" onclick="clearNoteSearch(this.form)">
+        <input type="search" name="search" value="{{ search_query }}" placeholder="{% translate 'Поиск заметок' %}" aria-label="{% translate 'Поиск заметок' %}">
+        <button type="button" class="btn-icon clear-search" aria-label="{% translate 'Очистить поиск' %}" title="{% translate 'Очистить поиск' %}" onclick="clearNoteSearch(this.form)">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
-        <button type="submit" class="btn-icon" title="Найти"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#search"/></svg></button>
+        <button type="submit" class="btn-icon" title="{% translate 'Найти' %}"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#search"/></svg></button>
     </form>
 </div>
 
 <div class="notes-grid">
     {% if notes %}
     <div class="notebook panel">
-        <section class="note-index" aria-label="Список заметок">
+        <section class="note-index" aria-label="{% translate 'Список заметок' %}">
             <div class="index-heading">
-                <h2>Записи <span class="count">{{ notes|length }}</span></h2>
+                <h2>{% translate 'Записи' %} <span class="count">{{ notes|length }}</span></h2>
                 <label class="note-sort">
-                    <select aria-label="Сортировка заметок" onchange="sortNotes(this.value)">
-                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Сначала новые</option>
-                        <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Сначала старые</option>
-                        <option value="title" {% if current_sort == 'title' %}selected{% endif %}>По названию</option>
+                    <select aria-label="{% translate 'Сортировка заметок' %}" onchange="sortNotes(this.value)">
+                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>{% translate 'Сначала новые' %}</option>
+                        <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>{% translate 'Сначала старые' %}</option>
+                        <option value="title" {% if current_sort == 'title' %}selected{% endif %}>{% translate 'По названию' %}</option>
                     </select>
                     <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#down"/></svg>
                 </label>
@@ -58,13 +59,13 @@
                         aria-current="{{ forloop.first|yesno:'true,false' }}" onclick="openNotePage(this)">
                     <span class="preview-top">
                         {% if note.is_important %}
-                        <svg class="icon star" role="img" aria-label="Важная"><use href="{% static 'icons.svg' %}#star"/></svg>
+                        <svg class="icon star" role="img" aria-label="{% translate 'Важная' %}"><use href="{% static 'icons.svg' %}#star"/></svg>
                         {% endif %}
                         <strong>{{ note.title }}</strong>
                         <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"j b" }}</time>
                     </span>
-                    <span class="preview-text">{{ note.content|truncatechars:150|default:"Пока без текста" }}</span>
-                    <span class="preview-group"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#folder"/></svg>{{ note.group.name|default:"Без группы" }}</span>
+                    <span class="preview-text">{{ note.content|truncatechars:150|default:_("Пока без текста") }}</span>
+                    <span class="preview-group"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#folder"/></svg>{{ note.group.name|default:_("Без группы") }}</span>
                 </button>
                 {% endfor %}
             </div>
@@ -72,7 +73,7 @@
 
         <div class="note-reader">
             <button type="button" class="notes-back" onclick="backToNotes(this)">
-                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#left"/></svg> К списку
+                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#left"/></svg> {% translate 'К списку' %}
             </button>
             {% for note in notes %}
             <article id="note-{{ note.pk }}" class="note-page" aria-labelledby="note-title-{{ note.pk }}"
@@ -80,21 +81,21 @@
                 <div class="reader-tools">
                     <span class="reader-group">
                         <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#folder"/></svg>
-                        {{ note.group.name|default:"Без группы" }}
+                        {{ note.group.name|default:_("Без группы") }}
                     </span>
                     <div class="reader-actions">
                         <form method="post" action="{% url 'meerkat_calendar:toggle_note_importance' note.id %}">
                             {% csrf_token %}
-                            <button type="submit" class="btn-icon" title="Изменить важность" aria-pressed="{{ note.is_important|yesno:'true,false' }}">
+                            <button type="submit" class="btn-icon" title="{% translate 'Изменить важность' %}" aria-pressed="{{ note.is_important|yesno:'true,false' }}">
                                 <svg class="icon star" aria-hidden="true"><use href="{% static 'icons.svg' %}#star"/></svg>
                             </button>
                         </form>
-                        <button type="button" class="reader-edit" title="Редактировать" data-url="{% url 'meerkat_calendar:update_note' note.id %}" onclick="editNote(this.closest('.note-page'))">
-                            <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#edit"/></svg><span>Изменить</span>
+                        <button type="button" class="reader-edit" title="{% translate 'Редактировать' %}" data-url="{% url 'meerkat_calendar:update_note' note.id %}" onclick="editNote(this.closest('.note-page'))">
+                            <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#edit"/></svg><span>{% translate 'Изменить' %}</span>
                         </button>
-                        <form data-confirm="Удалить заметку?" data-title="{{ note.title }}" method="post" action="{% url 'meerkat_calendar:delete_note' note.id %}">
+                        <form data-confirm="{% translate 'Удалить заметку?' %}" data-title="{{ note.title }}" method="post" action="{% url 'meerkat_calendar:delete_note' note.id %}">
                             {% csrf_token %}
-                            <button type="submit" class="btn-icon" title="Удалить заметку">
+                            <button type="submit" class="btn-icon" title="{% translate 'Удалить заметку' %}">
                                 <svg class="icon trash" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg>
                             </button>
                         </form>
@@ -107,7 +108,7 @@
                 </time>
                 <div class="reader-text">{{ note.content }}</div>
                 {% if not note.content %}
-                <button class="write-note" type="button" onclick="editNote(this.closest('.note-page'))">Начните писать…</button>
+                <button class="write-note" type="button" onclick="editNote(this.closest('.note-page'))">{% translate 'Начните писать…' %}</button>
                 {% endif %}
             </article>
             {% endfor %}
@@ -117,21 +118,21 @@
     <div class="notes-empty panel">
         {% if search_query %}
             <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#search"/></svg>
-            <h2>Заметок не найдено</h2>
-            <p>Попробуйте другой запрос или очистите поиск.</p>
-            <a class="btn-secondary reset-filter" href="{% querystring search=None %}">Очистить поиск</a>
+            <h2>{% translate 'Заметок не найдено' %}</h2>
+            <p>{% translate 'Попробуйте другой запрос или очистите поиск.' %}</p>
+            <a class="btn-secondary reset-filter" href="{% querystring search=None %}">{% translate 'Очистить поиск' %}</a>
         {% else %}
             {% if current_category == 'important' %}
                 <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#star"/></svg>
-                <h2>Важных заметок пока нет</h2>
-                <p>Нажмите на звёздочку у заметки, чтобы она появилась здесь.</p>
+                <h2>{% translate 'Важных заметок пока нет' %}</h2>
+                <p>{% translate 'Нажмите на звёздочку у заметки, чтобы она появилась здесь.' %}</p>
             {% else %}
                 <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#note"/></svg>
-                <h2>{% if active_group %}В этой группе пока нет заметок{% else %}Здесь будут ваши заметки{% endif %}</h2>
-                <p>{% if active_group %}Создайте заметку или перенесите сюда существующую.{% else %}Запишите первую идею, чтобы не забыть её.{% endif %}</p>
+                <h2>{% if active_group %}{% translate 'В этой группе пока нет заметок' %}{% else %}{% translate 'Здесь будут ваши заметки' %}{% endif %}</h2>
+                <p>{% if active_group %}{% translate 'Создайте заметку или перенесите сюда существующую.' %}{% else %}{% translate 'Запишите первую идею, чтобы не забыть её.' %}{% endif %}</p>
             {% endif %}
             <button type="button" class="cta-button" onclick="openNoteModal()">
-                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> Добавить заметку
+                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> {% translate 'Добавить заметку' %}
             </button>
         {% endif %}
     </div>

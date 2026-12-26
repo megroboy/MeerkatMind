@@ -1,12 +1,13 @@
+{% load i18n %}
 {% load static %}
 <div id="eventModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="dayHeading">
     <div class="modal-content day-panel">
-        <button class="close" type="button" aria-label="Закрыть" onclick="closeEventModal()">×</button>
+        <button class="close" type="button" aria-label="{% translate 'Закрыть' %}" onclick="closeEventModal()">×</button>
         <div class="day-cover">
             <h2 id="dayHeading">
                 <label class="date-picker">
                     <span id="dayTitle"></span> <svg class="icon down" aria-hidden="true"><use href="{% static 'icons.svg' %}#down"/></svg>
-                    <input type="date" id="eventDate" aria-label="Выбрать дату" min="0001-01-01" max="9999-12-31"
+                    <input type="date" id="eventDate" aria-label="{% translate 'Выбрать дату' %}" min="0001-01-01" max="9999-12-31"
                            onchange="pickEventDate(this)">
                 </label>
             </h2>
@@ -14,28 +15,28 @@
         </div>
 
         <div class="week-nav">
-            <button type="button" class="btn-icon" aria-label="Предыдущая неделя" onclick="shiftDay(-7)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#left"/></svg></button>
+            <button type="button" class="btn-icon" aria-label="{% translate 'Предыдущая неделя' %}" onclick="shiftDay(-7)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#left"/></svg></button>
             <div class="week-days" id="dayStrip"></div>
-            <button type="button" class="btn-icon" aria-label="Следующая неделя" onclick="shiftDay(7)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#right"/></svg></button>
+            <button type="button" class="btn-icon" aria-label="{% translate 'Следующая неделя' %}" onclick="shiftDay(7)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#right"/></svg></button>
         </div>
         <div class="day-body">
             <div id="dayEventsList" aria-live="polite"></div>
-            <button id="addAnother" class="cta-button" onclick="startEvent()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> Добавить событие</button>
+            <button id="addAnother" class="cta-button" onclick="startEvent()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> {% translate 'Добавить событие' %}</button>
 
             <form method="post" action="{% url 'meerkat_calendar:create_event' %}" id="eventForm" data-events hidden>
                 {% csrf_token %}
                 <input type="hidden" name="date">
-                <h3 id="composerTitle">Новое событие</h3>
-                <input type="text" name="title" id="eventTitle" aria-label="Название события" maxlength="200"
-                       autocomplete="off" placeholder="Что запланировано?" required pattern=".*\S.*">
+                <h3 id="composerTitle">{% translate 'Новое событие' %}</h3>
+                <input type="text" name="title" id="eventTitle" aria-label="{% translate 'Название события' %}" maxlength="200"
+                       autocomplete="off" placeholder="{% translate 'Что запланировано?' %}" required pattern=".*\S.*">
                 <div class="event-options">
-                    <label class="all-day"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#clock"/></svg> Весь день
+                    <label class="all-day"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#clock"/></svg> {% translate 'Весь день' %}
                         <input type="checkbox" id="allDay" role="switch" aria-controls="timeOptions" checked onchange="toggleEventTime()">
                     </label>
                     <div id="timeOptions" inert>
                         <div class="time-clip">
                             <div class="time-options">
-                                <input type="time" name="time" id="eventTime" aria-label="Время начала" required disabled>
+                                <input type="time" name="time" id="eventTime" aria-label="{% translate 'Время начала' %}" required disabled>
                                 {% for time in event_times %}
                                 <button type="button" onclick="chooseTime('{{ time }}')">{{ time }}</button>
                                 {% endfor %}
@@ -43,14 +44,14 @@
                         </div>
                     </div>
                     <details id="eventDetails">
-                        <summary><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#note"/></svg> Описание <svg class="icon down" aria-hidden="true"><use href="{% static 'icons.svg' %}#down"/></svg></summary>
+                        <summary><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#note"/></svg> {% translate 'Описание' %} <svg class="icon down" aria-hidden="true"><use href="{% static 'icons.svg' %}#down"/></svg></summary>
                         <div class="description-body">
-                            <textarea name="description" rows="2" placeholder="Место, ссылка или подробности" aria-label="Описание"></textarea>
+                            <textarea name="description" rows="2" placeholder="{% translate 'Место, ссылка или подробности' %}" aria-label="{% translate 'Описание' %}"></textarea>
                         </div>
                     </details>
                     <div class="color-row">
-                        <span><svg class="icon flag" aria-hidden="true"><use href="{% static 'icons.svg' %}#flag"/></svg> Цвет</span>
-                        <div class="swatches" role="radiogroup" aria-label="Цвет события">
+                        <span><svg class="icon flag" aria-hidden="true"><use href="{% static 'icons.svg' %}#flag"/></svg> {% translate 'Цвет' %}</span>
+                        <div class="swatches" role="radiogroup" aria-label="{% translate 'Цвет события' %}">
                             {% for color, name in event_colors %}
                             <label title="{{ name }}" style="--swatch: {{ color }}">
                                 <input type="radio" name="color" value="{{ color }}" aria-label="{{ name }}" {% if color == '#51cf66' %}checked{% endif %}>
@@ -60,8 +61,8 @@
                     </div>
                 </div>
                 <div class="form-actions">
-                    <button type="button" class="btn-secondary" onclick="cancelEvent()">Отмена</button>
-                    <button type="submit" class="submit-btn" id="saveEvent">Добавить событие</button>
+                    <button type="button" class="btn-secondary" onclick="cancelEvent()">{% translate 'Отмена' %}</button>
+                    <button type="submit" class="submit-btn" id="saveEvent">{% translate 'Добавить событие' %}</button>
                 </div>
             </form>
         </div>
@@ -72,10 +73,10 @@
     <article class="event-row">
         <time></time>
         <div class="event-copy"><h4></h4><p></p></div>
-        <button type="button" class="btn-icon" title="Редактировать событие"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#edit"/></svg></button>
-        <form data-events data-confirm="Удалить событие?" method="post">
+        <button type="button" class="btn-icon" title="{% translate 'Редактировать событие' %}"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#edit"/></svg></button>
+        <form data-events data-confirm="{% translate 'Удалить событие?' %}" method="post">
             {% csrf_token %}
-            <button class="btn-icon" title="Удалить событие"><svg class="icon trash" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg></button>
+            <button class="btn-icon" title="{% translate 'Удалить событие' %}"><svg class="icon trash" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg></button>
         </form>
     </article>
 </template>

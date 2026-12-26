@@ -13,6 +13,7 @@ from .file_types import file_kind
 
 class CalendarTests(TestCase):
     def setUp(self):
+        self.client.defaults["HTTP_ACCEPT_LANGUAGE"] = "ru-RU"
         self.user = User.objects.create_user('tester')
         self.client.force_login(self.user)
 

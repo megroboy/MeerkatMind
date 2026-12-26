@@ -1,0 +1,28 @@
+{% load i18n static %}
+{% get_current_language as lang %}
+<footer>
+    <div class="container footer-row">
+        <span>© {% now "Y" %} {% if landing %}{% translate 'MeerkatMind. Все права защищены.' %}{% else %}MeerkatMind{% endif %}</span>
+        <div class="language-picker">
+            <button type="button" class="language-trigger" aria-expanded="false" aria-controls="languageMenu">
+                {% if lang == 'en' %}
+                    <img src="{% static 'meerkat_site/vendor/flags/us.svg' %}" alt=""> English
+                {% else %}
+                    <img src="{% static 'meerkat_site/vendor/flags/ru.svg' %}" alt=""> Русский
+                {% endif %}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+            </button>
+            <form id="languageMenu" class="language-menu" method="post" action="{% url 'set_language' %}" aria-label="{% translate 'Выберите язык' %}" inert>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <strong>{% translate 'Язык' %}</strong>
+                <button type="submit" name="language" value="ru" lang="ru" {% if lang == 'ru' %}aria-current="true"{% endif %}>
+                    <img src="{% static 'meerkat_site/vendor/flags/ru.svg' %}" alt=""> Русский
+                </button>
+                <button type="submit" name="language" value="en" lang="en" {% if lang == 'en' %}aria-current="true"{% endif %}>
+                    <img src="{% static 'meerkat_site/vendor/flags/us.svg' %}" alt=""> English
+                </button>
+            </form>
+        </div>
+    </div>
+</footer>

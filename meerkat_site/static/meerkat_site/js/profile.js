@@ -47,7 +47,7 @@
                 fields.password.value = '';
                 notify(data.message);
             } catch {
-                error.textContent = 'Не удалось подтвердить результат. Проверьте соединение и вход в аккаунт.';
+                error.textContent = gettext('Не удалось подтвердить результат. Проверьте соединение и вход в аккаунт.');
             } finally {
                 action.inert = false;
             }
@@ -68,7 +68,7 @@
         const url = previewUrl || (fields.remove_avatar.value ? '' : savedImage.getAttribute('src'));
         showPhoto(portrait, url);
         remove.hidden = !url;
-        pickerLabel.textContent = url ? 'Заменить фото' : 'Загрузить фото';
+        pickerLabel.textContent = url ? gettext('Заменить фото') : gettext('Загрузить фото');
     }
 
     function showError(name, message) {
@@ -90,7 +90,7 @@
         showError('avatar', '');
         if (file && (file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) {
             fields.avatar.value = '';
-            showError('avatar', 'Выберите JPG, PNG или WebP до 5 МБ.');
+            showError('avatar', gettext('Выберите JPG, PNG или WebP до 5 МБ.'));
         }
         preview(fields.avatar.files[0]);
     });
@@ -129,7 +129,7 @@
         clearErrors();
         fields.password.value = '';
         form.inert = true;
-        submit.textContent = 'Сохраняем…';
+        submit.textContent = gettext('Сохраняем…');
         try {
             const response = await fetch(form.action, {
                 method: 'POST', body, redirect: 'error',
@@ -142,12 +142,12 @@
             }
             if (!response.ok) throw new Error();
             updateProfile(data);
-            notify('Изменения сохранены');
+            notify(gettext('Изменения сохранены'));
         } catch {
-            notify('Не удалось подтвердить сохранение. Проверьте подключение и вход в аккаунт.', true);
+            notify(gettext('Не удалось подтвердить сохранение. Проверьте подключение и вход в аккаунт.'), true);
         } finally {
             form.inert = false;
-            submit.textContent = 'Сохранить изменения';
+            submit.textContent = gettext('Сохранить изменения');
             form.querySelector('[aria-invalid=true]')?.focus();
         }
     });

@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -8,6 +9,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
+from django.conf import settings
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
@@ -22,12 +24,12 @@ from .models import UserProfile
 def change_password(request):
     form = PasswordChangeForm(request.user, request.POST)
     if form.is_valid() and form.cleaned_data['old_password'] == form.cleaned_data['new_password1']:
-        form.add_error('new_password1', 'Новый пароль должен отличаться от текущего.')
+        form.add_error('new_password1', _('Новый пароль должен отличаться от текущего.'))
     if form.errors:
         return JsonResponse({'errors': form.errors}, status=400)
     user = form.save()
     update_session_auth_hash(request, user)
-    return JsonResponse({'message': 'Пароль изменён!'})
+    return JsonResponse({'message': _('Пароль изменён!')})
 
 
 @login_required
@@ -36,12 +38,12 @@ def change_password(request):
 @require_POST
 def delete_account(request):
     if request.POST.get('confirm') != 'yes':
-        return JsonResponse({'errors': {'confirm': ['Подтвердите удаление аккаунта.']}}, status=400)
+        return JsonResponse({'errors': {'confirm': [_('Подтвердите удаление аккаунта.')]}}, status=400)
     if not request.user.check_password(request.POST.get('password', '')):
-        return JsonResponse({'errors': {'password': ['Неверный текущий пароль.']}}, status=400)
+        return JsonResponse({'errors': {'password': [_('Неверный текущий пароль.')]}}, status=400)
     request.user.delete()
     logout(request)
-    messages.success(request, 'Аккаунт удалён.')
+    messages.success(request, _('Аккаунт удалён.'))
     return JsonResponse({'redirect': reverse('home')})
 
 
@@ -61,7 +63,7 @@ def profile_avatar(request):
 @require_http_methods(['GET', 'POST'])
 def profile(request):
     user = request.user
-    user.userprofile, _ = UserProfile.objects.get_or_create(user=user)
+    user.userprofile, _created = UserProfile.objects.get_or_create(user=user)
     if request.method == 'GET':
         return render(request, 'meerkat_site/profile.html', {'form': ProfileForm(user)})
 
@@ -73,7 +75,7 @@ def profile(request):
                 form.save()
         except IntegrityError:
             user.refresh_from_db()
-            form.add_error('email', 'Не удалось сохранить данные. Проверьте адрес почты.')
+            form.add_error('email', _('Не удалось сохранить данные. Проверьте адрес почты.'))
         else:
             if ajax:
                 return JsonResponse({
@@ -81,7 +83,7 @@ def profile(request):
                     'email': user.email, 'phone': user.userprofile.phone,
                     'has_avatar': bool(user.userprofile.avatar),
                 })
-            messages.success(request, 'Изменения сохранены')
+            messages.success(request, _('Изменения сохранены'))
             return redirect('profile')
     if ajax:
         return JsonResponse({'errors': form.errors}, status=400)
@@ -91,6 +93,7 @@ def profile(request):
 def home(request, *, modal=None, form=None, next_url=''):
     context = {
         'modal': modal,
+        'blocked_phone_regions': settings.BLOCKED_PHONE_REGIONS,
         'form': form,
         'next_url': next_url,
     }
@@ -128,8 +131,8 @@ def auth_view(request, modal):
     with transaction.atomic():
         user = form.save() if registering else form.get_user()
         login(request, user)
-    message = ('Регистрация прошла успешно! Добро пожаловать в MeerkatMind!'
-               if registering else 'Вход выполнен успешно! Добро пожаловать обратно!')
+    message = (_('Регистрация прошла успешно! Добро пожаловать в MeerkatMind!')
+               if registering else _('Вход выполнен успешно! Добро пожаловать обратно!'))
     if ajax:
         return JsonResponse({'success': True, 'message': message, 'user_id': user.id, 'redirect': next_url})
     messages.success(request, message)
@@ -139,5 +142,5 @@ def auth_view(request, modal):
 @require_POST
 def logout_view(request):
     logout(request)
-    messages.success(request, 'Вы успешно вышли из системы')
+    messages.success(request, _('Вы успешно вышли из системы'))
     return redirect('home')

@@ -1,7 +1,8 @@
 {% extends 'meerkat_calendar/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Календарь · MeerkatMind{% endblock %}
+{% block title %}{% translate 'Календарь · MeerkatMind' %}{% endblock %}
 
 {% block content %}
 <div class="page-heading">
@@ -9,28 +10,28 @@
         <h1>{{ greeting }}{% if user.first_name %}, {{ user.first_name }}{% endif %}!</h1>
         <p id="todayLabel">{% now "l, j E Y" %}</p>
     </div>
-    <button class="cta-button" onclick="newEventToday()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> Новое событие</button>
+    <button class="cta-button" onclick="newEventToday()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> {% translate 'Новое событие' %}</button>
 </div>
 
 <div class="dashboard-layout">
-    <section class="panel planner" aria-label="Календарь">
+    <section class="panel planner" aria-label="{% translate 'Календарь' %}">
         <div class="calendar-header">
             <h2 id="currentMonth" aria-live="polite"></h2>
             <div class="month-nav">
-                <button class="btn-icon" aria-label="Предыдущий месяц" onclick="changeMonth(-1)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#left"/></svg></button>
-                <button class="today-btn" onclick="goToToday()">Сегодня</button>
-                <button class="btn-icon" aria-label="Следующий месяц" onclick="changeMonth(1)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#right"/></svg></button>
+                <button class="btn-icon" aria-label="{% translate 'Предыдущий месяц' %}" onclick="changeMonth(-1)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#left"/></svg></button>
+                <button class="today-btn" onclick="goToToday()">{% translate 'Сегодня' %}</button>
+                <button class="btn-icon" aria-label="{% translate 'Следующий месяц' %}" onclick="changeMonth(1)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#right"/></svg></button>
             </div>
-            <div class="view-switch" role="group" aria-label="Вид календаря">
-                <button id="gridView" aria-pressed="true" onclick="setCalendarView(false)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#grid"/></svg> Месяц</button>
-                <button id="listView" aria-pressed="false" onclick="setCalendarView(true)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#list"/></svg> Список</button>
+            <div class="view-switch" role="group" aria-label="{% translate 'Вид календаря' %}">
+                <button id="gridView" aria-pressed="true" onclick="setCalendarView(false)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#grid"/></svg> {% translate 'Месяц' %}</button>
+                <button id="listView" aria-pressed="false" onclick="setCalendarView(true)"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#list"/></svg> {% translate 'Список' %}</button>
             </div>
         </div>
         <div class="calendar">
             <div id="calendarViews">
                 <div id="monthView">
                     <div class="calendar-weekdays" id="weekdays">
-                        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+                        <div>{% translate 'Пн' %}</div><div>{% translate 'Вт' %}</div><div>{% translate 'Ср' %}</div><div>{% translate 'Чт' %}</div><div>{% translate 'Пт' %}</div><div>{% translate 'Сб' %}</div><div>{% translate 'Вс' %}</div>
                     </div>
                     <div class="month-pages">
                         <div class="calendar-days" id="calendarDays"></div>
@@ -38,14 +39,14 @@
                 </div>
                 <div id="agenda" inert></div>
             </div>
-            <p class="load-error" id="calendarError" hidden>Не удалось загрузить события. <button onclick="generateCalendar()">Повторить</button></p>
+            <p class="load-error" id="calendarError" hidden>{% translate 'Не удалось загрузить события.' %} <button onclick="generateCalendar()">{% translate 'Повторить' %}</button></p>
         </div>
     </section>
 
     <aside class="sidebar">
         <section class="panel streak" id="streakCard" data-state="{{ streak.state }}">
             <div class="streak-picture">
-                <h2><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#flame"/></svg> <span id="streakHeading">Моя серия</span></h2>
+                <h2><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#flame"/></svg> <span id="streakHeading">{% translate 'Моя серия' %}</span></h2>
                 <div class="streak-score"><strong id="currentStreak">–</strong> <span id="dayUnit"></span></div>
                 <div class="streak-steps" aria-hidden="true">
                     {% for step in streak_steps %}<i></i>{% endfor %}
@@ -53,8 +54,8 @@
                 <p id="streakMessage"></p>
             </div>
             <div class="streak-stats">
-                <span><svg class="icon trophy" aria-hidden="true"><use href="{% static 'icons.svg' %}#trophy"/></svg> Рекорд <b id="longestStreak">–</b></span>
-                <span><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#bolt"/></svg> Активности <b id="totalActivities">–</b></span>
+                <span><svg class="icon trophy" aria-hidden="true"><use href="{% static 'icons.svg' %}#trophy"/></svg> {% translate 'Рекорд' %} <b id="longestStreak">–</b></span>
+                <span><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#bolt"/></svg> {% translate 'Активности' %} <b id="totalActivities">–</b></span>
             </div>
         </section>
 
@@ -69,43 +70,43 @@
 
 <div id="taskModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
     <div class="modal-content">
-        <button class="close" type="button" aria-label="Закрыть" onclick="closeTaskModal()">×</button>
-        <h2 id="taskModalTitle"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#check"/></svg> Новая задача</h2>
+        <button class="close" type="button" aria-label="{% translate 'Закрыть' %}" onclick="closeTaskModal()">×</button>
+        <h2 id="taskModalTitle"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#check"/></svg> {% translate 'Новая задача' %}</h2>
         <form method="post" action="{% url 'meerkat_calendar:create_task' %}">
             {% csrf_token %}
             <div class="form-group">
-                <label for="taskTitle">Задача</label>
-                <input type="text" id="taskTitle" name="title" required placeholder="Что нужно сделать?">
+                <label for="taskTitle">{% translate 'Задача' %}</label>
+                <input type="text" id="taskTitle" name="title" required placeholder="{% translate 'Что нужно сделать?' %}">
             </div>
             <div class="form-group">
-                <label>Приоритет</label>
+                <label>{% translate 'Приоритет' %}</label>
                 <div class="priority-options-create">
                     <label class="priority-option-create">
                         <input type="radio" name="priority" value="low" checked>
                         <span class="priority-radio">
                             <span class="priority-icon" data-priority="low"></span>
-                            Низкий
+                            {% translate 'Низкий' %}
                         </span>
                     </label>
                     <label class="priority-option-create">
                         <input type="radio" name="priority" value="medium">
                         <span class="priority-radio">
                             <span class="priority-icon" data-priority="medium"></span>
-                            Средний
+                            {% translate 'Средний' %}
                         </span>
                     </label>
                     <label class="priority-option-create">
                         <input type="radio" name="priority" value="high">
                         <span class="priority-radio">
                             <span class="priority-icon" data-priority="high"></span>
-                            Высокий
+                            {% translate 'Высокий' %}
                         </span>
                     </label>
                 </div>
             </div>
             <div class="form-actions">
-                <button type="button" class="btn-secondary" onclick="closeTaskModal()">Отмена</button>
-                <button type="submit" class="submit-btn">Добавить</button>
+                <button type="button" class="btn-secondary" onclick="closeTaskModal()">{% translate 'Отмена' %}</button>
+                <button type="submit" class="submit-btn">{% translate 'Добавить' %}</button>
             </div>
         </form>
     </div>
@@ -127,7 +128,7 @@ function localDateKey(date) {
 }
 
 function dateLabel(date, options) {
-    const text = date.toLocaleDateString('ru-RU', options);
+    const text = date.toLocaleDateString(document.documentElement?.lang || 'ru', options);
     return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -218,7 +219,7 @@ async function generateCalendar(afterSave = false) {
     error.hidden = true;
     eventsData = {};
     renderCalendarDays(year, month);
-    agenda.textContent = 'Загрузка событий…';
+    agenda.textContent = gettext('Загрузка событий…');
     startSlide?.();
     try {
         const response = await fetch(`/calendar/events/api/${year}/${month + 1}/`);
@@ -235,9 +236,9 @@ async function generateCalendar(afterSave = false) {
         error.hidden = false;
         if (afterSave) {
             if (selectedDate) closeEventModal();
-            notify('Изменения сохранены. Обновите календарь, чтобы увидеть их.', true);
+            notify(gettext('Изменения сохранены. Обновите календарь, чтобы увидеть их.'), true);
         } else if (selectedDate) {
-            notify('Не удалось загрузить расписание.', true);
+            notify(gettext('Не удалось загрузить расписание.'), true);
         }
         agenda.textContent = '';
         return false;
@@ -273,7 +274,7 @@ function renderCalendarDays(year, month) {
         }
         const events = eventsData[key] || [];
         const label = dateLabel(date, {day: 'numeric', month: 'long'});
-        cell.setAttribute('aria-label', events.length ? label + ', событий ' + events.length : label);
+        cell.setAttribute('aria-label', events.length ? label + gettext(', событий ') + events.length : label);
         if (events.length) {
             const dots = document.createElement('span');
             dots.className = 'event-dots';
@@ -294,7 +295,7 @@ function renderAgenda(events) {
     agenda.replaceChildren();
     if (!events.length) {
         const empty = document.createElement('p');
-        empty.textContent = 'В этом месяце пока нет событий';
+        empty.textContent = gettext('В этом месяце пока нет событий');
         agenda.append(empty);
     }
     for (const event of events) {
@@ -303,7 +304,7 @@ function renderAgenda(events) {
         const when = document.createElement('time');
         const title = document.createElement('strong');
         when.textContent = dateLabel(date, {day:'numeric', month:'short'}) + ' · ' +
-            (event.time ? formatTime(event.time) : 'Весь день');
+            (event.time ? formatTime(event.time) : gettext('Весь день'));
         title.textContent = event.title;
         title.style.borderColor = event.color;
         row.append(when, title);
@@ -323,7 +324,7 @@ function changeMonth(direction) {
 
 function formatTime(timeString) {
     const time = new Date(`2000-01-01T${timeString}`);
-    return time.toLocaleTimeString('ru-RU', {
+    return time.toLocaleTimeString(document.documentElement?.lang || 'ru', {
         hour: '2-digit',
         minute: '2-digit'
     });
@@ -400,7 +401,7 @@ function renderDay() {
     for (const event of dayEvents()) {
         const row = byId('eventRow').content.firstElementChild.cloneNode(true);
         row.style.setProperty('--event-color', event.color);
-        row.querySelector('time').textContent = event.time ? formatTime(event.time) : 'Весь день';
+        row.querySelector('time').textContent = event.time ? formatTime(event.time) : gettext('Весь день');
         row.querySelector('h4').textContent = event.title;
         row.querySelector('p').textContent = event.description;
         row.querySelector('button').onclick = () => startEvent(event);
@@ -434,8 +435,8 @@ function prepareEvent(event = null) {
     byId('eventTime').value = event?.time?.slice(0, 5) || '';
     toggleEventTime();
     byId('eventDetails').open = !!event?.description;
-    byId('composerTitle').textContent = event ? 'Редактировать событие' : 'Новое событие';
-    byId('saveEvent').textContent = event ? 'Сохранить изменения' : 'Добавить событие';
+    byId('composerTitle').textContent = event ? gettext('Редактировать событие') : gettext('Новое событие');
+    byId('saveEvent').textContent = event ? gettext('Сохранить изменения') : gettext('Добавить событие');
     form.hidden = false;
 }
 
@@ -505,13 +506,13 @@ async function saveTaskStatus(checkbox) {
                 redirect: 'error'
             });
             if (!response.ok || (await response.json()).completed !== completed) {
-                throw new Error('Не удалось сохранить статус');
+                throw new Error(gettext('Не удалось сохранить статус'));
             }
             checkbox.defaultChecked = completed;
         }
     } catch {
         checkbox.checked = checkbox.defaultChecked;
-        error.textContent = 'Не удалось сохранить. Попробуйте ещё раз.';
+        error.textContent = gettext('Не удалось сохранить. Попробуйте ещё раз.');
     } finally {
         form.removeAttribute('aria-busy');
     }
@@ -543,28 +544,28 @@ document.addEventListener('click', function(event) {
 });
 
 function dayWord(count) {
-    const form = new Intl.PluralRules('ru').select(count);
-    return {one: 'день', few: 'дня', many: 'дней'}[form] || 'дней';
+    const form = new Intl.PluralRules(document.documentElement?.lang || 'ru').select(count);
+    return {one: gettext('день'), few: gettext('дня'), many: gettext('дней')}[form] || gettext('дней');
 }
 
 function renderStreak(data) {
     const {state, progress_days: days, current_streak: count, threshold} = data;
     byId('streakCard').dataset.state = state;
     byId('streakHeading').textContent = count
-        ? (state === 'paused' ? 'Серия на паузе' : 'Моя серия')
-        : (state === 'broken' ? 'Серия прервана' : 'До старта серии');
+        ? (state === 'paused' ? gettext('Серия на паузе') : gettext('Моя серия'))
+        : (state === 'broken' ? gettext('Серия прервана') : gettext('До старта серии'));
     byId('currentStreak').textContent = days;
-    byId('dayUnit').textContent = count ? dayWord(count) + ' подряд' : 'из ' + threshold + ' дней';
+    byId('dayUnit').textContent = count ? dayWord(count) + gettext(' подряд') : gettext('из ') + threshold + gettext(' дней');
     byId('longestStreak').textContent = data.longest_streak || '–';
     byId('totalActivities').textContent = data.total_activities;
     const steps = document.querySelectorAll('.streak-steps i');
     steps.forEach((step, index) => step.classList.toggle('filled', index < days));
     byId('streakMessage').textContent = {
-        new: 'Создайте первую задачу',
-        starting: days === threshold - 1 ? 'Ещё один день!' : 'Продолжайте завтра',
-        active: 'Так держать!',
-        paused: 'Добавьте задачу сегодня',
-        broken: 'Начните заново',
+        new: gettext('Создайте первую задачу'),
+        starting: days === threshold - 1 ? gettext('Ещё один день!') : gettext('Продолжайте завтра'),
+        active: gettext('Так держать!'),
+        paused: gettext('Добавьте задачу сегодня'),
+        broken: gettext('Начните заново'),
     }[state];
 }
 
@@ -577,7 +578,7 @@ async function loadStreakInfo() {
         const data = await response.json();
         if (requestId === streakRequest) renderStreak(data);
     } catch {
-        if (requestId === streakRequest) byId('streakMessage').textContent = 'Данные недоступны';
+        if (requestId === streakRequest) byId('streakMessage').textContent = gettext('Данные недоступны');
     }
 }
 

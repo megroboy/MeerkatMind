@@ -84,7 +84,7 @@ async function filterNotes(url, push = true, filterSelector = '.notes-controls')
     try {
         if (await refreshList(url, filterSelector) && push) history.pushState(null, '', url);
     } catch {
-        notify('Не удалось загрузить заметки.', true);
+        notify(gettext('Не удалось загрузить заметки.'), true);
     }
 }
 
@@ -122,7 +122,7 @@ document.addEventListener('submit', event => {
     pendingDelete = form;
     document.getElementById('deleteHeading').textContent = form.dataset.confirm;
     document.getElementById('deleteTitle').textContent = form.dataset.title || '';
-    document.getElementById('deleteNotice').textContent = form.dataset.notice || 'Это действие нельзя отменить.';
+    document.getElementById('deleteNotice').textContent = form.dataset.notice || gettext('Это действие нельзя отменить.');
     acceptDelete.disabled = false;
     deleteDialog.showModal();
 });
@@ -160,7 +160,7 @@ async function saveForm(form, submitter) {
                 showUploadError(data.error, data.storage);
                 return;
             }
-            notify(data.error || 'Не удалось сохранить изменения.', true);
+            notify(data.error || gettext('Не удалось сохранить изменения.'), true);
             return;
         }
         saved = true;
@@ -201,12 +201,12 @@ async function saveForm(form, submitter) {
         notify(data.message);
     } catch {
         if (!saved && modal?.id === 'uploadModal') {
-            showUploadError('Загрузка не подтверждена. Проверьте соединение и список файлов.');
+            showUploadError(gettext('Загрузка не подтверждена. Проверьте соединение и список файлов.'));
             return;
         }
         if (saved && form.id === 'goalForm') closeGoalEditor();
-        notify(saved ? 'Сохранено, но список не обновился. Обновите страницу.'
-                     : 'Не удалось подтвердить сохранение. Проверьте соединение и вход в аккаунт.', true);
+        notify(saved ? gettext('Сохранено, но список не обновился. Обновите страницу.')
+                     : gettext('Не удалось подтвердить сохранение. Проверьте соединение и вход в аккаунт.'), true);
     } finally {
         form.removeAttribute('aria-busy');
         buttons.forEach(button => button.disabled = false);

@@ -64,7 +64,7 @@ function updateGoalsStats() {
     const deadlines = document.getElementById('goalDeadlines');
     deadlines.replaceChildren();
     if (!unfinished.length) {
-        deadlines.textContent = cards.length ? 'Все цели достигнуты!' : 'Здесь появятся сроки ваших целей.';
+        deadlines.textContent = cards.length ? gettext('Все цели достигнуты!') : gettext('Здесь появятся сроки ваших целей.');
     }
     const now = today();
     unfinished.sort((a, b) => a.dataset.date.localeCompare(b.dataset.date));
@@ -75,8 +75,8 @@ function updateGoalsStats() {
         const due = document.createElement('time');
         label.textContent = card.querySelector('h3').textContent;
         due.dateTime = date;
-        due.textContent = date === now ? 'Сегодня' : date === dateAfter(now, 1) ? 'Завтра'
-            : new Date(date + 'T00:00:00Z').toLocaleDateString('ru-RU', {
+        due.textContent = date === now ? gettext('Сегодня') : date === dateAfter(now, 1) ? gettext('Завтра')
+            : new Date(date + 'T00:00:00Z').toLocaleDateString(document.documentElement?.lang || 'ru', {
                 timeZone: 'UTC', day: 'numeric', month: 'short',
                 year: date.slice(0, 4) === now.slice(0, 4) ? undefined : 'numeric'
             });
@@ -97,7 +97,7 @@ function updateGoalUI(goalId, progress) {
     const status = statusFor(progress);
     card.dataset.status = status;
     card.querySelector('.goal-state').textContent = {
-        completed: 'Завершено', in_progress: 'В процессе', not_started: 'Не начато'
+        completed: gettext('Завершено'), in_progress: gettext('В процессе'), not_started: gettext('Не начато')
     }[status];
     card.querySelector('.goal-finish').disabled = status === 'completed';
     card.classList.toggle('overdue', status !== 'completed' && card.dataset.date < today());
@@ -115,10 +115,10 @@ async function saveGoalProgress(slider, goalId) {
         const {progress} = await response.json();
         slider.defaultValue = progress;
         updateGoalUI(goalId, progress);
-        if (progress === 100) notify('Цель достигнута!');
+        if (progress === 100) notify(gettext('Цель достигнута!'));
     } catch {
         updateGoalUI(goalId, slider.defaultValue);
-        notify('Не удалось сохранить прогресс. Попробуйте ещё раз.', true);
+        notify(gettext('Не удалось сохранить прогресс. Попробуйте ещё раз.'), true);
     } finally {
         slider.disabled = false;
         updateGoalsStats();
@@ -169,8 +169,8 @@ function openGoalEditor(card = null) {
     editingCard = card;
     goalForm.reset();
     goalForm.action = card ? card.dataset.update : goalForm.dataset.create;
-    document.getElementById('goalFormTitle').textContent = card ? 'Изменить цель' : 'Новая цель';
-    goalForm.querySelector('.submit-btn').textContent = card ? 'Сохранить' : 'Создать цель';
+    document.getElementById('goalFormTitle').textContent = card ? gettext('Изменить цель') : gettext('Новая цель');
+    goalForm.querySelector('.submit-btn').textContent = card ? gettext('Сохранить') : gettext('Создать цель');
     goalDate.min = card ? '' : today();
     if (card) {
         goalTitle.value = card.querySelector('h3').textContent;

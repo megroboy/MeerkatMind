@@ -1,7 +1,8 @@
 {% extends 'meerkat_calendar/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Мои заметки · MeerkatMind{% endblock %}
+{% block title %}{% translate 'Мои заметки · MeerkatMind' %}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'meerkat_calendar/css/notebook.css' %}?v=3">
@@ -10,27 +11,27 @@
 {% block content %}
 <div class="page-heading">
     <div>
-        <h1>Мои заметки</h1>
-        <p>Быстрый доступ к записям и идеям</p>
+        <h1>{% translate 'Мои заметки' %}</h1>
+        <p>{% translate 'Быстрый доступ к записям и идеям' %}</p>
     </div>
-    <button class="cta-button" onclick="openNoteModal()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> Новая заметка</button>
+    <button class="cta-button" onclick="openNoteModal()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> {% translate 'Новая заметка' %}</button>
 </div>
 
 {% include 'meerkat_calendar/note_list.html' %}
 
 <div id="groupModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="groupHeading">
     <div class="modal-content">
-        <button type="button" class="close" aria-label="Закрыть" onclick="closeGroupModal()">×</button>
-        <h2><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#folder"/></svg> <span id="groupHeading">Новая группа</span></h2>
+        <button type="button" class="close" aria-label="{% translate 'Закрыть' %}" onclick="closeGroupModal()">×</button>
+        <h2><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#folder"/></svg> <span id="groupHeading">{% translate 'Новая группа' %}</span></h2>
         <form method="post" data-create="{% url 'meerkat_calendar:create_note_group' %}">
             {% csrf_token %}
             <div class="form-group">
-                <label for="groupName">Название группы</label>
-                <input id="groupName" name="name" required maxlength="32" pattern=".*\S.*" placeholder="Например, Путешествия" autocomplete="off">
+                <label for="groupName">{% translate 'Название группы' %}</label>
+                <input id="groupName" name="name" required maxlength="32" pattern=".*\S.*" placeholder="{% translate 'Например, Путешествия' %}" autocomplete="off">
             </div>
             <div class="form-actions">
-                <button type="button" class="btn-secondary" onclick="closeGroupModal()">Отмена</button>
-                <button type="submit" class="submit-btn">Создать группу</button>
+                <button type="button" class="btn-secondary" onclick="closeGroupModal()">{% translate 'Отмена' %}</button>
+                <button type="submit" class="submit-btn">{% translate 'Создать группу' %}</button>
             </div>
         </form>
     </div>
@@ -38,46 +39,46 @@
 
 <div id="noteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
     <div class="modal-content">
-        <button class="close" type="button" aria-label="Закрыть" onclick="closeNoteModal()">×</button>
-        <h2 id="noteModalTitle"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#note"/></svg> Новая заметка</h2>
+        <button class="close" type="button" aria-label="{% translate 'Закрыть' %}" onclick="closeNoteModal()">×</button>
+        <h2 id="noteModalTitle"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#note"/></svg> {% translate 'Новая заметка' %}</h2>
         <form method="post" action="{% url 'meerkat_calendar:create_note' %}">
             {% csrf_token %}
             <input type="hidden" name="group">
             <input type="hidden" name="is_important">
             <div class="form-group">
-                <label for="noteTitle">Заголовок</label>
+                <label for="noteTitle">{% translate 'Заголовок' %}</label>
                 <input type="text" id="noteTitle" name="title" maxlength="{{ note_title_limit }}" required pattern=".*\S.*"
-                       placeholder="Название заметки" autocomplete="off" oninput="countTitle(this)">
+                       placeholder="{% translate 'Название заметки' %}" autocomplete="off" oninput="countTitle(this)">
                 <div class="char-counter"><span data-length>0</span>/{{ note_title_limit }}</div>
             </div>
             <div class="form-actions">
-                <button type="button" class="btn-secondary" onclick="closeNoteModal()">Отмена</button>
-                <button type="submit" class="submit-btn">Создать</button>
+                <button type="button" class="btn-secondary" onclick="closeNoteModal()">{% translate 'Отмена' %}</button>
+                <button type="submit" class="submit-btn">{% translate 'Создать' %}</button>
             </div>
         </form>
     </div>
 </div>
 
 <template id="noteEditor">
-    <form method="post" class="inline-note" aria-label="Редактирование заметки">
+    <form method="post" class="inline-note" aria-label="{% translate 'Редактирование заметки' %}">
         {% csrf_token %}
         <div class="reader-tools">
-            <select class="reader-group" name="group" aria-label="Группа"></select>
-            <label class="inline-star" title="Важная заметка">
-                <input type="checkbox" name="is_important" aria-label="Важная заметка">
+            <select class="reader-group" name="group" aria-label="{% translate 'Группа' %}"></select>
+            <label class="inline-star" title="{% translate 'Важная заметка' %}">
+                <input type="checkbox" name="is_important" aria-label="{% translate 'Важная заметка' %}">
                 <svg class="icon star" aria-hidden="true"><use href="{% static 'icons.svg' %}#star"/></svg>
             </label>
         </div>
         <div class="inline-title">
-            <input name="title" aria-label="Заголовок" placeholder="Заголовок" required maxlength="{{ note_title_limit }}"
+            <input name="title" aria-label="{% translate 'Заголовок' %}" placeholder="{% translate 'Заголовок' %}" required maxlength="{{ note_title_limit }}"
                    autocomplete="off" pattern=".*\S.*" oninput="countTitle(this)">
             <span><span data-length></span>/{{ note_title_limit }}</span>
         </div>
-        <textarea name="content" aria-label="Текст заметки" placeholder="Начните писать…" rows="5"></textarea>
+        <textarea name="content" aria-label="{% translate 'Текст заметки' %}" placeholder="{% translate 'Начните писать…' %}" rows="5"></textarea>
         <div class="inline-actions">
-            <button type="button" class="btn-secondary" onclick="cancelNoteEdit(this.form)">Отмена</button>
+            <button type="button" class="btn-secondary" onclick="cancelNoteEdit(this.form)">{% translate 'Отмена' %}</button>
             <button type="submit" class="submit-btn" title="Ctrl + Enter">
-                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#check"/></svg> Сохранить
+                <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#check"/></svg> {% translate 'Сохранить' %}
             </button>
         </div>
     </form>
@@ -156,8 +157,8 @@ function openGroupModal(editButton) {
     const modal = document.getElementById('groupModal');
     const form = modal.querySelector('form');
     form.action = editButton?.dataset.url || form.dataset.create;
-    document.getElementById('groupHeading').textContent = editButton ? 'Переименовать группу' : 'Новая группа';
-    form.querySelector('.submit-btn').textContent = editButton ? 'Сохранить' : 'Создать группу';
+    document.getElementById('groupHeading').textContent = editButton ? gettext('Переименовать группу') : gettext('Новая группа');
+    form.querySelector('.submit-btn').textContent = editButton ? gettext('Сохранить') : gettext('Создать группу');
     const input = document.getElementById('groupName');
     input.value = editButton?.dataset.name || '';
     modal.style.display = 'block';
@@ -197,7 +198,7 @@ function editNote(page, draft = null) {
     fields.title.value = draft?.title ?? page.querySelector('h2').textContent;
     fields.content.value = draft?.content ?? page.querySelector('.reader-text').textContent;
     fields.is_important.checked = draft?.important ?? page.querySelector('[aria-pressed]').getAttribute('aria-pressed') === 'true';
-    fields.group.add(new Option('Без группы', ''));
+    fields.group.add(new Option(gettext('Без группы'), ''));
     for (const link of document.querySelectorAll('.filter-btn[data-group]')) {
         fields.group.add(new Option(link.textContent, link.dataset.group));
     }

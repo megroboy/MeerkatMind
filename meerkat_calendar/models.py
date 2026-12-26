@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
@@ -35,7 +36,7 @@ class UserFile(models.Model):
         item = cls.objects.create(user=user, name=upload.name, description=description,
                                   file_size=upload.size)
         if cls.used_bytes(user) > settings.USER_STORAGE_LIMIT:
-            raise ValidationError('Недостаточно места в хранилище. Удалите ненужные файлы и повторите загрузку.')
+            raise ValidationError(_('Недостаточно места в хранилище. Удалите ненужные файлы и повторите загрузку.'))
         item.file = upload
         item.save(update_fields=['file'])
         return item
@@ -65,9 +66,9 @@ def remove_deleted_upload(sender, instance, using, **kwargs):
 
 class Task(models.Model):
     PRIORITY_CHOICES = [
-        ('low', '🟢 Низкий'),
-        ('medium', '🟡 Средний'),
-        ('high', '🔴 Высокий'),
+        ('low', _('🟢 Низкий')),
+        ('medium', _('🟡 Средний')),
+        ('high', _('🔴 Высокий')),
     ]
     
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -86,18 +87,18 @@ class Task(models.Model):
 
 class CalendarEvent(models.Model):
     COLOR_CHOICES = [
-        ('#667eea', 'Синий'),
-        ('#ff6b6b', 'Красный'),
-        ('#51cf66', 'Зеленый'),
-        ('#ffd43b', 'Желтый'),
+        ('#667eea', _('Синий')),
+        ('#ff6b6b', _('Красный')),
+        ('#51cf66', _('Зеленый')),
+        ('#ffd43b', _('Желтый')),
     ]
     
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    title = models.CharField(max_length=200, verbose_name='Название')
-    description = models.TextField(blank=True, verbose_name='Описание')
-    date = models.DateField(verbose_name='Дата')
-    time = models.TimeField(null=True, blank=True, verbose_name='Время')
-    color = models.CharField(max_length=7, choices=COLOR_CHOICES, default='#667eea', verbose_name='Цвет')
+    title = models.CharField(max_length=200, verbose_name=_('Название'))
+    description = models.TextField(blank=True, verbose_name=_('Описание'))
+    date = models.DateField(verbose_name=_('Дата'))
+    time = models.TimeField(null=True, blank=True, verbose_name=_('Время'))
+    color = models.CharField(max_length=7, choices=COLOR_CHOICES, default='#667eea', verbose_name=_('Цвет'))
     created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
@@ -108,36 +109,36 @@ class CalendarEvent(models.Model):
 
 class Goal(models.Model):
     STATUS_CHOICES = [
-        ('in_progress', 'В процессе'),
-        ('completed', 'Завершено'),
-        ('not_started', 'Не начато'),
+        ('in_progress', _('В процессе')),
+        ('completed', _('Завершено')),
+        ('not_started', _('Не начато')),
     ]
     
     PRIORITY_CHOICES = [
-        ('low', 'Низкий'),
-        ('medium', 'Средний'),
-        ('high', 'Высокий'),
+        ('low', _('Низкий')),
+        ('medium', _('Средний')),
+        ('high', _('Высокий')),
     ]
     
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    title = models.CharField(max_length=60, verbose_name='Название цели')
-    description = models.TextField(blank=True, verbose_name='Описание')
-    target_date = models.DateField(verbose_name='Срок выполнения')
+    title = models.CharField(max_length=60, verbose_name=_('Название цели'))
+    description = models.TextField(blank=True, verbose_name=_('Описание'))
+    target_date = models.DateField(verbose_name=_('Срок выполнения'))
     status = models.CharField(
         max_length=20, 
         choices=STATUS_CHOICES, 
         default='not_started',
-        verbose_name='Статус'
+        verbose_name=_('Статус')
     )
     priority = models.CharField(
         max_length=10, 
         choices=PRIORITY_CHOICES, 
         default='medium',
-        verbose_name='Приоритет'
+        verbose_name=_('Приоритет')
     )
     progress = models.IntegerField(
         default=0,
-        verbose_name='Прогресс (%)'
+        verbose_name=_('Прогресс (%)')
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -147,7 +148,7 @@ class Goal(models.Model):
     
     def save(self, *args, **kwargs):
         if not 0 <= self.progress <= 100:
-            raise ValidationError('Прогресс должен быть от 0 до 100%.')
+            raise ValidationError(_('Прогресс должен быть от 0 до 100%.'))
         self.status = 'completed' if self.progress == 100 else 'in_progress' if self.progress else 'not_started'
         fields = kwargs.get('update_fields')
         if fields and 'progress' in fields:
@@ -228,13 +229,13 @@ class SurikatStreak(models.Model):
 
 class UserActivity(models.Model):
     ACTIVITY_CHOICES = [
-        ('file_upload', 'Загрузка файла'),
-        ('goal_created', 'Создание цели'),
-        ('goal_updated', 'Обновление цели'),
-        ('note_created', 'Создание заметки'),
-        ('task_created', 'Создание задачи'),
-        ('event_created', 'Создание события'),
-        ('login', 'Вход в систему'),
+        ('file_upload', _('Загрузка файла')),
+        ('goal_created', _('Создание цели')),
+        ('goal_updated', _('Обновление цели')),
+        ('note_created', _('Создание заметки')),
+        ('task_created', _('Создание задачи')),
+        ('event_created', _('Создание события')),
+        ('login', _('Вход в систему')),
     ]
     
     user = models.ForeignKey(User, on_delete=models.CASCADE)

@@ -1,90 +1,91 @@
 {% extends 'meerkat_calendar/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Мои цели · MeerkatMind{% endblock %}
+{% block title %}{% translate 'Мои цели · MeerkatMind' %}{% endblock %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'meerkat_calendar/css/goals.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'meerkat_calendar/css/goals.css' %}?v=2">
 {% endblock %}
 
 {% block content %}
 <div class="page-heading">
     <div>
-        <h1>Мои цели</h1>
-        <p>Всего <strong id="totalGoalsCount">{{ total_goals }}</strong> · В процессе <strong id="activeGoalsCount">{{ active_goals }}</strong> · Завершено <strong id="completedGoalsCount">{{ completed_goals }}</strong></p>
+        <h1>{% translate 'Мои цели' %}</h1>
+        <p>{% translate 'Всего' %} <strong id="totalGoalsCount">{{ total_goals }}</strong> {% translate '· В процессе' %} <strong id="activeGoalsCount">{{ active_goals }}</strong> {% translate '· Завершено' %} <strong id="completedGoalsCount">{{ completed_goals }}</strong></p>
     </div>
-    <button class="cta-button" id="addGoal" onclick="openGoalEditor()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> Добавить цель</button>
+    <button class="cta-button" id="addGoal" onclick="openGoalEditor()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> {% translate 'Добавить цель' %}</button>
 </div>
 
 <div class="goals-layout">
     <div id="goalBoard">
         <div class="goals-toolbar" id="goalToolbar">
-            <div class="goal-tabs" role="group" aria-label="Статус цели">
-                <button data-filter="all" aria-pressed="true">Все</button>
-                <button data-filter="in_progress" aria-pressed="false">В процессе</button>
-                <button data-filter="not_started" aria-pressed="false">Не начаты</button>
-                <button data-filter="completed" aria-pressed="false">Завершены</button>
+            <div class="goal-tabs" role="group" aria-label="{% translate 'Статус цели' %}">
+                <button data-filter="all" aria-pressed="true">{% translate 'Все' %}</button>
+                <button data-filter="in_progress" aria-pressed="false">{% translate 'В процессе' %}</button>
+                <button data-filter="not_started" aria-pressed="false">{% translate 'Не начаты' %}</button>
+                <button data-filter="completed" aria-pressed="false">{% translate 'Завершены' %}</button>
             </div>
-            <select id="goalOrder" aria-label="Сортировка целей">
-                <option value="new">Сначала новые</option>
-                <option value="date">По сроку</option>
-                <option value="priority">По приоритету</option>
+            <select id="goalOrder" aria-label="{% translate 'Сортировка целей' %}">
+                <option value="new">{% translate 'Сначала новые' %}</option>
+                <option value="date">{% translate 'По сроку' %}</option>
+                <option value="priority">{% translate 'По приоритету' %}</option>
             </select>
         </div>
         {% include 'meerkat_calendar/goal_list.html' %}
         <div class="goal-empty panel" hidden id="noMatches">
-            <h2>В этом разделе пока нет целей</h2>
-            <button type="button" class="btn-secondary" onclick="filterGoals('all')">Показать все</button>
+            <h2>{% translate 'В этом разделе пока нет целей' %}</h2>
+            <button type="button" class="btn-secondary" onclick="filterGoals('all')">{% translate 'Показать все' %}</button>
         </div>
     </div>
 
     <form method="post" id="goalForm" class="panel" hidden action="{% url 'meerkat_calendar:create_goal' %}" aria-labelledby="goalFormTitle">
         {% csrf_token %}
-        <h2 id="goalFormTitle">Новая цель</h2>
+        <h2 id="goalFormTitle">{% translate 'Новая цель' %}</h2>
         <div class="form-group">
-            <label for="goalTitle">Название <span id="goalCounter"></span></label>
-            <input id="goalTitle" name="title" required maxlength="{{ title_limit }}" pattern=".*\S.*" placeholder="Например, пробежать 10 км">
+            <label for="goalTitle">{% translate 'Название' %} <span id="goalCounter"></span></label>
+            <input id="goalTitle" name="title" required maxlength="{{ title_limit }}" pattern=".*\S.*" placeholder="{% translate 'Например, пробежать 10 км' %}">
         </div>
         <div class="form-group">
-            <label for="goalDescription">Описание <span>Необязательно</span></label>
-            <textarea name="description" rows="3" id="goalDescription" placeholder="Какие шаги помогут достичь цели?"></textarea>
+            <label for="goalDescription">{% translate 'Описание' %} <span>{% translate 'Необязательно' %}</span></label>
+            <textarea name="description" rows="3" id="goalDescription" placeholder="{% translate 'Какие шаги помогут достичь цели?' %}"></textarea>
         </div>
         <div class="goal-settings">
             <div class="form-group">
-                <label for="goalDate">Срок выполнения</label>
+                <label for="goalDate">{% translate 'Срок выполнения' %}</label>
                 <input type="date" id="goalDate" name="target_date" required>
                 <div class="date-choices">
-                    <button type="button" data-days="0">Сегодня</button>
-                    <button type="button" data-days="7">+7 дней</button>
-                    <button type="button" data-days="30">+30 дней</button>
+                    <button type="button" data-days="0">{% translate 'Сегодня' %}</button>
+                    <button type="button" data-days="7">{% translate '+7 дней' %}</button>
+                    <button type="button" data-days="30">{% translate '+30 дней' %}</button>
                 </div>
             </div>
             <fieldset>
-                <legend>Приоритет</legend>
+                <legend>{% translate 'Приоритет' %}</legend>
                 <div class="priority-choices">
-                    <label><input type="radio" name="priority" value="low">Низкий</label>
-                    <label><input type="radio" name="priority" value="medium" checked>Средний</label>
-                    <label><input type="radio" name="priority" value="high">Высокий</label>
+                    <label><input type="radio" name="priority" value="low">{% translate 'Низкий' %}</label>
+                    <label><input type="radio" name="priority" value="medium" checked>{% translate 'Средний' %}</label>
+                    <label><input type="radio" name="priority" value="high">{% translate 'Высокий' %}</label>
                 </div>
             </fieldset>
         </div>
         <div class="goal-progress">
-            <label for="goalRange">Прогресс</label>
-            <input type="range" class="progress-slider" min="0" max="100" value="0" id="goalRange" aria-label="Ползунок прогресса">
-            <input type="number" aria-label="Прогресс в процентах" id="goalPercent" name="progress" min="0" max="100" value="0" required> %
+            <label for="goalRange">{% translate 'Прогресс' %}</label>
+            <input type="range" class="progress-slider" min="0" max="100" value="0" id="goalRange" aria-label="{% translate 'Ползунок прогресса' %}">
+            <input type="number" aria-label="{% translate 'Прогресс в процентах' %}" id="goalPercent" name="progress" min="0" max="100" value="0" required> %
         </div>
         <div class="form-actions">
-            <button type="button" class="btn-secondary" onclick="closeGoalEditor()">Отмена</button>
-            <button type="submit" class="submit-btn">Создать цель</button>
+            <button type="button" class="btn-secondary" onclick="closeGoalEditor()">{% translate 'Отмена' %}</button>
+            <button type="submit" class="submit-btn">{% translate 'Создать цель' %}</button>
         </div>
     </form>
 
     <aside id="goalOverview" class="panel">
         <div class="goal-scenery">
-            <h2>Средний прогресс</h2>
+            <h2>{% translate 'Средний прогресс' %}</h2>
             <strong id="goalAverage">0%</strong>
         </div>
         <div class="goal-deadlines">
-            <h2>Ближайшие сроки</h2>
+            <h2>{% translate 'Ближайшие сроки' %}</h2>
             <div id="goalDeadlines"></div>
         </div>
     </aside>
@@ -92,5 +93,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'meerkat_calendar/js/goals.js' %}?v=1"></script>
+<script src="{% static 'meerkat_calendar/js/goals.js' %}?v=2"></script>
 {% endblock %}

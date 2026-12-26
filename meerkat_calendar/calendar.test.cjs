@@ -17,7 +17,7 @@ function loadPage(name, overrides = {}) {
         getElementById: id => fields[id] ??= {style: {}, addEventListener() {}},
         ...overrides,
     };
-    const page = vm.createContext({document, window: {}, URLSearchParams});
+    const page = vm.createContext({document, window: {}, URLSearchParams, gettext: text => text});
     vm.runInContext(script, page);
     return {html, fields, page};
 }

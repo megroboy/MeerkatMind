@@ -1,8 +1,9 @@
+{% load i18n %}
 {% load static %}
 <section class="panel taskbar">
     <div class="section-header">
-        <h2><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#check"/></svg> Мои задачи <span class="count">{{ tasks|length }}</span></h2>
-        <button class="btn-icon add-task" aria-label="Добавить задачу" onclick="openTaskModal()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg></button>
+        <h2><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#check"/></svg> {% translate 'Мои задачи' %} <span class="count">{{ tasks|length }}</span></h2>
+        <button class="btn-icon add-task" aria-label="{% translate 'Добавить задачу' %}" onclick="openTaskModal()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg></button>
     </div>
     <div>
         {% for task in tasks %}
@@ -17,32 +18,32 @@
                     <small role="alert"></small>
                 </div>
             </form>
-            <time class="task-date" title="Создано {{ task.created_at|date:'d.m.Y H:i' }}"
+            <time class="task-date" title="{% translate 'Создано' %} {{ task.created_at|date:'d.m.Y H:i' }}"
                   datetime="{{ task.created_at|date:'c' }}">{{ task.created_at|date:"j b" }}</time>
             <div class="priority-dropdown">
-                <button class="btn-icon" title="Приоритет — {{ task.get_priority_display }}" onclick="togglePriorityDropdown({{ task.id }})">
+                <button class="btn-icon" title="{% translate 'Приоритет' %} — {{ task.get_priority_display }}" onclick="togglePriorityDropdown({{ task.id }})">
                     <svg class="icon flag" aria-hidden="true"><use href="{% static 'icons.svg' %}#flag"/></svg>
                 </button>
                 <form class="priority-menu panel" id="priorityMenu{{ task.id }}" method="post" action="{% url 'meerkat_calendar:change_task_priority' task.id %}">
                     {% csrf_token %}
-                    <button name="priority" value="high" data-priority="high"><svg class="icon flag" aria-hidden="true"><use href="{% static 'icons.svg' %}#flag"/></svg> Высокий</button>
-                    <button name="priority" value="medium" data-priority="medium"><svg class="icon flag" aria-hidden="true"><use href="{% static 'icons.svg' %}#flag"/></svg> Средний</button>
-                    <button name="priority" value="low" data-priority="low"><svg class="icon flag" aria-hidden="true"><use href="{% static 'icons.svg' %}#flag"/></svg> Низкий</button>
+                    <button name="priority" value="high" data-priority="high"><svg class="icon flag" aria-hidden="true"><use href="{% static 'icons.svg' %}#flag"/></svg> {% translate 'Высокий' %}</button>
+                    <button name="priority" value="medium" data-priority="medium"><svg class="icon flag" aria-hidden="true"><use href="{% static 'icons.svg' %}#flag"/></svg> {% translate 'Средний' %}</button>
+                    <button name="priority" value="low" data-priority="low"><svg class="icon flag" aria-hidden="true"><use href="{% static 'icons.svg' %}#flag"/></svg> {% translate 'Низкий' %}</button>
                 </form>
             </div>
-            <form data-confirm="Удалить задачу?" data-title="{{ task.title }}" method="post" action="{% url 'meerkat_calendar:delete_task' task.id %}">
+            <form data-confirm="{% translate 'Удалить задачу?' %}" data-title="{{ task.title }}" method="post" action="{% url 'meerkat_calendar:delete_task' task.id %}">
                 {% csrf_token %}
-                <button class="btn-icon" title="Удалить задачу"><svg class="icon trash" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg></button>
+                <button class="btn-icon" title="{% translate 'Удалить задачу' %}"><svg class="icon trash" aria-hidden="true"><use href="{% static 'icons.svg' %}#trash"/></svg></button>
             </form>
         </div>
         {% if forloop.last and forloop.counter > 3 %}</div>{% endif %}
         {% empty %}
-        <button class="empty-task" onclick="openTaskModal()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> Добавить первую задачу</button>
+        <button class="empty-task" onclick="openTaskModal()"><svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#plus"/></svg> {% translate 'Добавить первую задачу' %}</button>
         {% endfor %}
     </div>
     {% if tasks|length > 3 %}
     <button type="button" class="tasks-toggle" aria-controls="extraTasks" aria-expanded="false" onclick="toggleTasks(this)">
-        <span>Показать ещё {{ tasks|length|add:"-3" }}</span><span>Свернуть</span>
+        <span>{% translate 'Показать ещё' %} {{ tasks|length|add:"-3" }}</span><span>{% translate 'Свернуть' %}</span>
         <svg class="icon" aria-hidden="true"><use href="{% static 'icons.svg' %}#down"/></svg>
     </button>
     {% endif %}

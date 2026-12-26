@@ -11,6 +11,7 @@ from meerkat_calendar.models import Note, UserFile
 
 class AuthenticationTests(TestCase):
     def setUp(self):
+        self.client.defaults["HTTP_ACCEPT_LANGUAGE"] = "ru-RU"
         self.credentials = {'username': 'person@example.com', 'password': 'local-test-2537'}
         User.objects.create_user(**self.credentials)
 
@@ -46,6 +47,17 @@ class AuthenticationTests(TestCase):
             else:
                 self.assertTrue(response.json()['success'])
 
+    def test_international_registration(self):
+        self.assertContains(self.client.get('/'), 'data-blocked="IR,IQ,SY,KP,CU"')
+        data = {
+            'email': 'abroad@example.com', 'first_name': 'Имя', 'last_name': 'Фамилия',
+            'password1': 'local-test-2537', 'password2': 'local-test-2537',
+            'phone_country': 'GB', 'phone': '020 7946 0018',
+        }
+        response = self.client.post('/register/', data, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertTrue(response.json()['success'])
+        self.assertEqual(User.objects.get(email=data['email']).userprofile.phone, '+442079460018')
+
     def test_registration(self):
         result = self.client.post('/register/', {
             'email': 'new@example.com', 'first_name': 'Имя', 'last_name': 'Фамилия',
@@ -58,6 +70,7 @@ class AuthenticationTests(TestCase):
 @override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
 class ProfileTests(TestCase):
     def setUp(self):
+        self.client.defaults["HTTP_ACCEPT_LANGUAGE"] = "ru-RU"
         self.user = User.objects.create_user(username='old@example.com', email='old@example.com',
                                              first_name='Лена', password='test-phrase')
         self.client.force_login(self.user)
@@ -133,6 +146,29 @@ class ProfileTests(TestCase):
         self.assertFalse(self.user.userprofile.phone)
         self.assertFalse(self.user.userprofile.avatar)
 
+    def test_phone_countries(self):
+        self.assertContains(self.client.get('/profile/'), 'data-blocked="IR,IQ,SY,KP,CU"')
+        for region, number, expected in [
+            ('RU', '8 (999) 123-45-67', '+7 (999) 123-45-67'),
+            ('KZ', '701 123 4567', '+77011234567'),
+            ('US', '(202) 555-0123', '+12025550123'),
+            ('FR', '06 12 34 56 78', '+33612345678'),
+            ('RU', '+44 20 7946 0018', '+442079460018'),
+            ('DE', '', ''),
+        ]:
+            with self.subTest(region=region, phone=number):
+                result = self.save(phone_country=region, phone=number)
+                self.assertEqual(result.json()['phone'], expected)
+
+    def test_restricted_phone_numbers(self):
+        for number in ['+989121234567', '+9647912345678', '+963944567890',
+                       '+8501912345678', '+5351234567', '005351234567', '8105351234567']:
+            with self.subTest(number=number):
+                errors = self.save(phone_country='RU', phone=number).json()['errors']
+                self.assertIn('недоступны', errors['phone'][0])
+        for region in ['IR', 'IQ', 'SY', 'KP', 'CU', 'XX']:
+            self.assertIn('phone', self.save(phone_country=region).json()['errors'])
+
     def test_profile_updates_login_and_contact_details(self):
         self.assertContains(self.client.get('/calendar/'), 'href="/profile/"')
         self.assertContains(self.client.get('/profile/'), 'old@example.com')
@@ -177,3 +213,68 @@ class ProfileTests(TestCase):
         self.assertEqual(self.client.get('/profile/avatar/').status_code, 200)
         self.assertFalse(self.save(remove_avatar='1').json()['has_avatar'])
         self.assertEqual(self.client.get('/profile/avatar/').status_code, 404)
+
+
+class LanguageTests(TestCase):
+    def test_browser_language_fallback(self):
+        for header, expected in [
+            ('de-DE', 'en'), ('', 'en'), ('*', 'en'), ('en-US', 'en'),
+            ('ru-RU', 'ru'), ('fr,ru;q=0.8', 'ru'), ('fr,ru;q=0', 'en'),
+        ]:
+            with self.subTest(header=header):
+                page = self.client.get('/', HTTP_ACCEPT_LANGUAGE=header)
+                self.assertContains(page, f'<html lang="{expected}"')
+        self.client.post('/language/', {'language': 'ru', 'next': '/'})
+        self.assertContains(self.client.get('/', HTTP_ACCEPT_LANGUAGE='de'), '<html lang="ru"')
+
+    def test_regional_languages_prefer_russian(self):
+        for tag in ('az-Latn-AZ', 'be', 'hy-AM', 'kk-KZ', 'ky-KG', 'tg-TJ',
+                    'tk-TM', 'uz-Cyrl-UZ', 'uk-UA', 'uk', 'ro-MD', 'mo'):
+            with self.subTest(tag=tag):
+                response = self.client.get('/', HTTP_ACCEPT_LANGUAGE=f'{tag},en;q=0.8')
+                self.assertContains(response, '<html lang="ru"')
+        for tag in ('ro-RO', 'en-UA', 'en,uk;q=0.5', 'uk;q=0'):
+            self.assertContains(self.client.get('/', HTTP_ACCEPT_LANGUAGE=tag), '<html lang="en"')
+        self.client.post('/language/', {'language': 'en', 'next': '/'})
+        self.assertContains(self.client.get('/', HTTP_ACCEPT_LANGUAGE='uk-UA'), '<html lang="en"')
+
+    def test_footer_switches_language_and_keeps_filters(self):
+        path = '/calendar/notes/?category=all&sort=oldest'
+        self.assertContains(self.client.get('/'), 'Русский')
+        result = self.client.post('/language/', {'language': 'en', 'next': path})
+        self.assertEqual(result.url, path)
+        self.assertContains(self.client.get('/'), 'Create account')
+        self.assertContains(self.client.get('/translations.js'), 'New event')
+        user = User.objects.create_user(username='language@example.com')
+        self.client.force_login(user)
+        Note.objects.create(user=user, title='Магазин', content='Список покупок')
+        for url, text in [
+            ('/calendar/', 'New event'), ('/calendar/targets/', 'My goals'),
+            (path, 'My notes'), ('/calendar/files/', 'My files'), ('/profile/', 'Personal details'),
+        ]:
+            with self.subTest(url=url):
+                page = self.client.get(url)
+                self.assertContains(page, '<html lang="en"')
+                self.assertContains(page, text)
+                self.assertContains(page, 'id="languageMenu"')
+                if url == path:
+                    self.assertContains(page, 'Магазин')
+                    self.assertContains(page, 'Ungrouped')
+        self.client.post('/language/', {'language': 'ru', 'next': path})
+        self.assertContains(self.client.get(path), 'Мои заметки')
+        self.assertNotContains(self.client.get('/translations.js'), 'New event')
+
+    def test_language_applies_to_ajax_messages_and_fragments(self):
+        self.client.force_login(User.objects.create_user(username='messages@example.com'))
+        ajax = {'HTTP_X_REQUESTED_WITH': 'XMLHttpRequest'}
+        self.client.post('/language/', {'language': 'en', 'next': '/calendar/'})
+        response = self.client.post('/calendar/tasks/create/', {'title': 'Покупки'}, **ajax)
+        self.assertEqual(response.json()['message'], 'Task added!')
+        tasks = self.client.get('/calendar/', **ajax)
+        self.assertContains(tasks, 'My tasks')
+        self.assertContains(tasks, 'Medium')
+        self.assertContains(tasks, 'Покупки')
+        self.client.post('/language/', {'language': 'ru', 'next': '/calendar/'})
+        tasks = self.client.get('/calendar/', **ajax)
+        self.assertContains(tasks, 'Мои задачи')
+        self.assertContains(tasks, 'Средний')
